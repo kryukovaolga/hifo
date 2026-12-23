@@ -1,0 +1,142 @@
+"""HFOApp's results on the test recordings, computed in MATLAB: make them, compare with hifo.
+
+    python3 tools/matlab_reference.py make --hfoapp HFOAPP_DIR [--matlab PATH]
+    python3 tools/matlab_reference.py compare
+
+make: runs HFOApp's automatic detection without its GUI (tools/matlab/run_hfoapp.m) for
+every case of tests/data/matlab/cases.yaml on every recording of tests/data/recordings/,
+and writes tests/data/matlab/<case>/<recording>.csv (one row per event, full precision).
+Needs MATLAB with the Signal Processing Toolbox (fir1, findpeaks, buffer) and, for the
+RippleLab cases, the Statistics and Machine Learning Toolbox (zscore); HFOApp from
+https://github.com/zelanolab/hfoapp (unzipped folder, used as it is).
+
+compare: runs hfo_detect on the same cases and prints, per case and recording, the events
+found by both, by one only, and the largest relative differences of NoCycles, PeakZscore
+and AvgFreq. tests/test_matlab_reference.py checks the same thing.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import subprocess
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from hfo_detect import config, pipeline  # noqa: E402
+
+DATA = ROOT / "tests" / "data"
+CASES = DATA / "matlab" / "cases.yaml"
+RECORDINGS = DATA / "recordings"
+MFILES = ROOT / "tools" / "matlab"
+
+
+def load_cases() -> tuple[list[str], dict[str, config.Config]]:
+    d = yaml.safe_load(CASES.read_text())
+    cases = {name: config.from_dict({**(c or {}), "processing": {"mode": "whole"}}, source=name)
+             for name, c in d["cases"].items()}
+    return d["recordings"], cases
+
+
+def matlab_struct(cfg: config.Config) -> str:
+    """The cfg_in struct of run_hfoapp.m for one config."""
+    d = config.as_dict(cfg)
+    p, ripplelab = d["params"], d["detector"] == "ripplelab_hilbert"
+    v = {
+        "detector": "ripplelab" if ripplelab else "hfoapp",
+        "low": d["bandpass"]["freq"][0], "high": d["bandpass"]["freq"][1],
+        "bptype": d["bandpass"]["type"],
+        "notch": int(d["notch"]["enabled"]), "notch_freq": d["notch"]["freq"],
+        "notch_type": d["notch"]["type"], "notch_bandwidth": d["notch"]["bandwidth"],
+        "epoch": None if p["epoch"] == "whole" else p["epoch"],
+        "onset": p.get("z_thresh", 3), "inclusion": p.get("peak_thresh", 5),
+        "cycles": p.get("nocycle_thresh", 3),
+        "sd": p.get("sd_thresh", 5), "min_dur_ms": p.get("min_dur_ms", 10),
+        "channels": [] if d["channels"] == "all" else d["channels"],
+        "evtype": d["event_type"],
+    }
+
+    def m(x):
+        if x is None:
+            return "[]"
+        if isinstance(x, str):
+            return f"'{x}'"
+        if isinstance(x, list):    # a cell array, wrapped once more: struct() would expand it
+            return "{{" + ",".join(f"'{c}'" for c in x) + "}}"
+        return repr(x)
+    return "struct(" + ",".join(f"'{k}',{m(x)}" for k, x in v.items()) + ")"
+
+
+def make(hfoapp: Path, matlab: str) -> None:
+    recordings, cases = load_cases()
+    lines = [f"addpath('{MFILES}');"]
+    for name, cfg in cases.items():
+        (DATA / "matlab" / name).mkdir(parents=True, exist_ok=True)
+        for r in recordings:
+            lines.append(f"run_hfoapp('{hfoapp.resolve()}', '{RECORDINGS / (r + '.edf')}', "
+                         f"'{DATA / 'matlab' / name / (r + '.csv')}', {matlab_struct(cfg)});")
+    script = DATA / "matlab" / "make_all_cases.m"   # a MATLAB name: no leading "_"
+    script.write_text("\n".join(lines) + "\n")
+    try:
+        subprocess.run([matlab, "-batch", f"run('{script}')"], check=True)
+    finally:
+        script.unlink()
+
+
+Key = tuple[str, int, int]          # channel, first and last sample (1-based, as MATLAB)
+
+
+def port_events(recording: str, cfg: config.Config) -> dict[Key, tuple[float, float, float]]:
+    res = pipeline.run(RECORDINGS / f"{recording}.edf", cfg)
+    return {(c.label, int(c.events.location[k][0]), int(c.events.location[k][1])):
+            (float(c.events.no_cycles[k]), float(c.events.peak_zscore[k]), float(c.events.avg_freq[k]))
+            for c in res.channels for k in range(len(c.events))}
+
+
+def matlab_events(case: str, recording: str) -> dict[Key, tuple[float, float, float]]:
+    with open(DATA / "matlab" / case / f"{recording}.csv", newline="") as fh:
+        return {(r["channel"], int(r["start"]), int(r["end"])):
+                (float(r["no_cycles"]), float(r["peak_zscore"]), float(r["avg_freq"]))
+                for r in csv.DictReader(fh)}
+
+
+def rel(a: float, b: float) -> float:
+    return 0.0 if a == b else abs(a - b) / max(abs(a), abs(b))
+
+
+def compare() -> int:
+    recordings, cases = load_cases()
+    print(f"{'case':20} {'recording':14} {'MATLAB':>6} {'hifo':>6} {'same':>6} {'only M':>6} {'only h':>6}"
+          "  max rel diff (cycles, peak z, freq)")
+    bad = 0
+    for name, cfg in cases.items():
+        for r in recordings:
+            m, p = matlab_events(name, r), port_events(r, cfg)
+            same = m.keys() & p.keys()
+            diffs = [max((rel(m[k][i], p[k][i]) for k in same), default=0.0) for i in range(3)]
+            bad += len(m.keys() ^ p.keys())
+            print(f"{name:20} {r:14} {len(m):6} {len(p):6} {len(same):6} {len(m.keys() - p.keys()):6} "
+                  f"{len(p.keys() - m.keys()):6}  " + ", ".join(f"{d:.1e}" for d in diffs))
+    return 1 if bad else 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    mk = sub.add_parser("make", help="run HFOApp in MATLAB, write tests/data/matlab/")
+    mk.add_argument("--hfoapp", type=Path, required=True, help="HFOApp folder")
+    mk.add_argument("--matlab", default="matlab", help="the matlab executable (default: on PATH)")
+    sub.add_parser("compare", help="compare hfo_detect with the MATLAB results")
+    a = ap.parse_args()
+    if a.cmd == "make":
+        make(a.hfoapp, a.matlab)
+        return 0
+    return compare()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

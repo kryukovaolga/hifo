@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77"]  # 77: license as an SPDX string
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hifo"
+version = "0.2.0"
+description = "HFO detection (a Python port of HFOApp) for LabChart, Neuralynx and EDF recordings: command line, cluster and web app"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+authors = [{name = "K."}, {name = "Claude (Anthropic)"}]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "pyyaml>=6",
+]
+
+[project.urls]
+Homepage = "https://kryukovaolga.github.io/hifo/"
+Source = "https://github.com/kryukovaolga/hifo"
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+# ephys_file_readers: LabChart .adicht reader, pinned (tested version)
+adicht = ["adichtion==1.1.0"]
+
+[project.scripts]
+hfo-detect = "hfo_detect.cli:main"
+hfo-pipeline = "hfo_pipeline.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

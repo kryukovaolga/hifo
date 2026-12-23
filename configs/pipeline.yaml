@@ -1,0 +1,46 @@
+# Settings of hfo-pipeline and hfo-detect, with their default values.
+# Copy this file, change what you need, and give it with -c:
+#   hfo-pipeline run RECORDINGS -o RESULTS -c pipeline.yaml
+#   hfo-detect RECORDING -c pipeline.yaml               (uses only the bands)
+# Changing a value that affects the results makes the next run analyze every recording again.
+
+inputs:
+  edf: false            # also analyze EDF files (else only LabChart and Neuralynx originals)
+
+steps:
+  metadata: true        # subject, comments, channels and recording information
+  edf: false            # an EDF copy of each block
+  detect: true          # HFO events, in HFOApp's text files (EDF Viewer and HFOApp read them)
+
+detect:
+  # One entry per band. Each needs its own name: the output files are
+  # <recording>_<name>_<low>-<high>Hz_events.txt and _summary.txt.
+  # How the detector works and HFOApp's own values: docs/algorithms.md.
+  bands:
+    - name: HFO
+      detector: hfoapp_hilbert      # or ripplelab_hilbert (params: epoch, sd_thresh, min_dur_ms)
+      event_type: ripple            # the label in the events file
+      bandpass:
+        freq: [100, 250]            # Hz
+        type: fir                   # or iir
+      notch: {enabled: false, freq: 60, type: fir, bandwidth: 4}   # line noise filter (freq 50 or 60 Hz)
+      channels: all                 # or a list of channel names, e.g. [CH1, CH3]
+      params:
+        epoch: 600                  # s: window for the background mean and SD (whole: the whole recording)
+        z_thresh: 2                 # onset threshold, SD
+        peak_thresh: 2              # inclusion threshold, SD
+        nocycle_thresh: 4           # minimum number of cycles
+
+    - name: pHFO
+      detector: hfoapp_hilbert
+      event_type: fastripple
+      bandpass: {freq: [250, 800], type: fir}
+      notch: {enabled: false, freq: 60, type: fir, bandwidth: 4}
+      channels: all
+      params: {epoch: 600, z_thresh: 3, peak_thresh: 3, nocycle_thresh: 4}
+
+  processing: {}        # e.g. {mode: blocks} to force block processing
+
+run:
+  workers: 1            # recordings processed at the same time
+  resume: true          # skip recordings already done with the same settings and files

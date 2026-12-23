@@ -1,0 +1,46 @@
+# Test cases run with HFOApp in MATLAB (tools/matlab_reference.py) and with hfo_detect
+# (tests/test_matlab_reference.py). Each case: an hfo_detect config (missing keys take
+# their default values) and the recordings of tests/data/recordings/ it runs on.
+# The results of MATLAB: <case>/<recording>.csv, all events at full precision.
+#
+# Not included: the IIR notch (notch type iir): its filter is numerically ill-conditioned,
+# MATLAB and numpy give slightly different signals, so the events can differ
+# (docs/hfoapp-validation.md).
+
+recordings: [synthetic_4k, synthetic_2k]
+
+cases:
+  hfoapp-defaults: {}                    # 80-250 Hz, onset 3, inclusion 5, 3 cycles, whole
+
+  band-hfo:                              # the default bands of hifo (configs/pipeline.yaml)
+    bandpass: {freq: [100, 250]}
+    params: {epoch: 600, z_thresh: 2, peak_thresh: 2, nocycle_thresh: 4}
+  band-phfo:
+    event_type: fastripple
+    bandpass: {freq: [250, 800]}
+    params: {epoch: 600, z_thresh: 3, peak_thresh: 3, nocycle_thresh: 4}
+
+  epoch-30:                              # baseline per 30-s epoch (4 and 3 epochs)
+    bandpass: {freq: [100, 250]}
+    params: {epoch: 30, z_thresh: 2, peak_thresh: 2, nocycle_thresh: 4}
+  epoch-7:                               # epochs that do not divide the recording
+    params: {epoch: 7}
+
+  iir-bandpass:
+    bandpass: {type: iir}
+  fir-notch-50:
+    notch: {enabled: true, freq: 50, type: fir}
+  thresholds-2-4-4:
+    params: {z_thresh: 2, peak_thresh: 4, nocycle_thresh: 4}
+  fastripple-250-500:
+    event_type: fastripple
+    bandpass: {freq: [250, 500]}
+
+  ripplelab:
+    detector: ripplelab_hilbert
+  ripplelab-epoch-30:
+    detector: ripplelab_hilbert
+    params: {epoch: 30, sd_thresh: 3, min_dur_ms: 6}
+
+  channel-subset:                        # some channels only, not in file order
+    channels: [CH2, CH1]

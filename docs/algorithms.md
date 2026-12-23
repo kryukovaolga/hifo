@@ -1,0 +1,60 @@
+# How the detector works
+
+hifo has the two automatic detectors of HFOApp based on the Hilbert envelope:
+
+| Detector (`detector:`) | What it is |
+|---|---|
+| `hfoapp_hilbert` (default) | HFOApp's own Hilbert detector |
+| `ripplelab_hilbert` | the RippleLab variant that HFOApp also offers |
+
+Both are ported from HFOApp's MATLAB code (`Functions/HFOAutoDetectorHil.m` in the [HFOApp repository](https://github.com/zelanolab/hfoapp)) and give the same events ([validation](hfoapp-validation.md)).
+
+## The band defines the event
+
+No detector tells ripples from fast ripples. Each finds bursts of activity **inside the band you choose**: 100–250 Hz finds ripples, 250–800 Hz fast ripples, with the same algorithm. The *event type* (`ripple`, `fastripple`, …) is only a label written in the results; keeping band and label consistent is up to you. One band = one run of the detector; hifo runs one per band.
+
+## HFOApp Hilbert, step by step
+
+```mermaid
+flowchart LR
+    x["signal<br/>(one channel)"] --> bp["band-pass filter<br/>(+ optional notch)"]
+    bp --> env["envelope<br/>|Hilbert|"]
+    env --> z["z-score<br/>moving mean and SD"]
+    z --> cl["clusters<br/>above z_thresh"]
+    cl --> keep["keep: peak ≥ peak_thresh<br/>and cycles ≥ nocycle_thresh"]
+    keep --> ev["events"]
+```
+
+1. **Filter**: band-pass in two passes (FIR of order 3·fs / low edge, or IIR Butterworth of order 4); optionally a notch at 50 or 60 Hz.
+2. **Envelope**: the absolute value of the Hilbert transform of the filtered signal.
+3. **z-score**: each sample of the envelope minus the moving mean, divided by the moving SD, over a window of `epoch` seconds.
+4. **Clusters**: runs of consecutive samples with z ≥ `z_thresh`.
+5. **Keep** a cluster if its highest z ≥ `peak_thresh` and it has at least `nocycle_thresh` cycles.
+
+**Cycles**: the peaks of the filtered signal inside the event; cycle length = mean distance between peaks; cycles = event length / cycle length; mean frequency = sampling rate / cycle length. Fewer than 2 peaks: 0 cycles.
+
+| Setting | hifo's default bands | HFOApp's defaults |
+|---|---|---|
+| band | HFO 100–250 Hz, pHFO 250–800 Hz | 80–250 Hz |
+| `z_thresh` (onset) | 2 (HFO), 3 (pHFO) | 3 |
+| `peak_thresh` (inclusion) | 2 (HFO), 3 (pHFO) | 5 |
+| `nocycle_thresh` | 4 | 3 |
+| `epoch` | 600 s | the whole recording |
+
+hifo's bands, with every key: [`configs/pipeline.yaml`](../configs/pipeline.yaml). HFOApp's defaults are what an empty settings file gives (`hfo-detect RECORDING -c empty.yaml`).
+
+## RippleLab Hilbert
+
+The same steps, except: the z-score is computed per epoch (not moving); one threshold (`sd_thresh`) for onset and peak; a minimum duration (`min_dur_ms`) instead of the cycles.
+
+## In HFOApp but not in hifo
+
+- **Semi-automatic marking**: the user clicks on an event; HFOApp searches ±0.5 s around the click, with the z-score of a 5-s baseline.
+- **Spectrogram-guided marking**: the band is taken from the spectrum around the click.
+- **RippleLab detectors**:
+
+| Detector | Idea |
+|---|---|
+| STE (Staba 2002) | RMS over a 3-ms moving window; threshold mean + k·SD per epoch; minimum duration and number of peaks |
+| SLL (Gardner 2007) | line length (moving mean of the absolute differences); threshold a percentile per epoch |
+| MNI (Zelmann 2012) | RMS over 2 ms; threshold from a baseline of low wavelet entropy, or iterative when there is too little baseline |

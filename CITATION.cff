@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, and cite HFOApp, whose automatic detection it re-implements."
+title: "hifo: HFO analysis of LabChart, Neuralynx and EDF recordings"
+version: 0.2.0
+license: GPL-3.0-or-later
+repository-code: "https://github.com/kryukovaolga/hifo"
+url: "https://kryukovaolga.github.io/hifo/"
+authors:
+  - name: "K."
+  - name: "Claude (Anthropic)"
+references:
+  - type: article
+    title: "HFOApp: A MATLAB graphical user interface for high frequency oscillation marking"
+    journal: "eNeuro"
+    year: 2021
+    volume: 8
+    issue: 5
+    doi: "10.1523/ENEURO.0509-20.2021"
+    authors:
+      - {family-names: Zhou, given-names: Guangyu}
+      - {family-names: Noto, given-names: Torben}
+      - {family-names: Sharma, given-names: Arjun}
+      - {family-names: Yang, given-names: Qiaohan}
+      - {family-names: González Otárula, given-names: Karina A.}
+      - {family-names: Tate, given-names: Matthew}
+      - {family-names: Templer, given-names: Jessica W.}
+      - {family-names: Lane, given-names: Gregory}
+      - {family-names: Zelano, given-names: Christina}

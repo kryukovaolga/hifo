@@ -1,0 +1,86 @@
+function run_hfoapp(hfoapp_dir, edf_file, out_csv, cfg_in)
+% Run HFOApp's automatic detection without the GUI, exactly as the "Run" button of the
+% Auto Detectors dialog does (GUIs/ConfigAutoDetector.mlapp), and write every event with
+% full precision to a CSV file. Called by tools/matlab_reference.py.
+%
+% hfoapp_dir : HFOApp folder (added with genpath on top of the path, as HFOApp.mlapp does,
+%              so its bundled FieldTrip butter/filtfilt/hilbert shadow MATLAB's)
+% cfg_in     : struct with fields detector ('hfoapp' | 'ripplelab'), low, high, bptype,
+%              notch (0/1), notch_freq, notch_type, notch_bandwidth, epoch ([] = default:
+%              length of the whole recording), onset, inclusion, cycles, sd, min_dur_ms,
+%              channels ({} = all), evtype
+
+addpath(genpath(hfoapp_dir));
+
+% ---- File -> Open: same statements as the '.edf' branch of Functions/HFOLoadData.m (which
+% asks for the file with uigetfile, so it cannot be called without the GUI)
+hdr = read_edf(edf_file);
+data.mat = read_edf(edf_file, hdr, 1, hdr.nSamples, 1:hdr.nChans);
+data.labels = cellfun(@(x) deblank(x), hdr.label, 'uniformoutput', false);
+data.srate = hdr.Fs;
+srate = data.srate;
+xrange = [1, size(data.mat, 2)];          % whole recording (Start/End Time not changed)
+
+% ---- channels in the Display list: all ("<<"), or a subset
+if isempty(cfg_in.channels)
+    display_items = unique(data.labels, 'stable');
+else
+    display_items = cfg_in.channels;
+end
+[~, loc] = ismember(display_items, data.labels);   % first match, as the GUI
+labels = data.labels(loc);
+
+% ---- dialog fields -> cfg (the Run callback of the dialog)
+cfg = [];
+cfg.evtype = cfg_in.evtype;
+cfg.bpfreq = [cfg_in.low, cfg_in.high];
+cfg.bptype = lower(cfg_in.bptype);
+cfg.notch_bandwidth = cfg_in.notch_bandwidth;
+if cfg_in.notch
+    cfg.notch = 'yes';
+    cfg.notch_freq = cfg_in.notch_freq;
+    cfg.notch_type = lower(cfg_in.notch_type);
+else
+    cfg.notch = 'no';
+    cfg.notch_freq = [];
+    cfg.notch_type = '';
+end
+epoch = cfg_in.epoch;
+if isempty(epoch)
+    epoch = diff(xrange) / srate;          % default value of every Epoch field
+end
+switch cfg_in.detector
+    case 'hfoapp'
+        cfg.method = 'hil';
+        cfg.epoch = epoch;
+        cfg.nocycle_thresh = cfg_in.cycles;
+        cfg.z_thresh = cfg_in.onset;
+        cfg.peak_thresh = cfg_in.inclusion;
+        cfg.avg_method = 'mov';
+    case 'ripplelab'
+        cfg.method = 'hil';
+        cfg.epoch = epoch;
+        cfg.dur_thresh = cfg_in.min_dur_ms / 1000;
+        cfg.z_thresh = cfg_in.sd;
+        cfg.peak_thresh = cfg_in.sd;
+        cfg.avg_method = 'epoch';
+end
+
+% ---- detection
+evs = HFOAutoDetect(data.mat(loc, xrange(1):xrange(2)), srate, labels, cfg);
+
+% ---- write: channel, start, end (1-based samples), NoCycles, PeakZScore, AvgFreq
+fid = fopen(out_csv, 'w');
+fprintf(fid, 'channel,start,end,no_cycles,peak_zscore,avg_freq\n');
+for k = 1:numel(evs)
+    L = evs(k).Location + xrange(1) - 1;
+    in = evs(k).info;
+    for e = 1:size(L, 1)
+        fprintf(fid, '%s,%d,%d,%.17g,%.17g,%.17g\n', evs(k).label, L(e, 1), L(e, 2), ...
+            in.NoCycles(e), in.PeakZScore(e), in.AvgFreq(e));
+    end
+end
+fclose(fid);
+fprintf('%s: %d channels with events, %d events\n', out_csv, numel(evs), ...
+    sum(arrayfun(@(s) size(s.Location, 1), evs)));
+end

@@ -1,0 +1,16 @@
+# Exact runtime dependencies used to validate hfo_detect against MATLAB (Python >= 3.12).
+# Version ranges for library use are in pyproject.toml.
+#
+#   python3 -m venv .venv
+#   .venv/bin/pip install -r requirements.txt
+#   .venv/bin/pip install -e . --no-deps
+#
+# Changing these versions: run the tests (pip install -r requirements-dev.txt, then
+# python -m pytest), then update this file.
+numpy==2.5.4
+PyYAML==6.0.3
+scipy==1.18.1
+
+# ephys_file_readers, LabChart .adicht reader (optional extra [adicht]); pinned.
+# Upgrade only after the tests pass (adicht_lazy.py uses its internals).
+adichtion==1.1.0
