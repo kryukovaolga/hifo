@@ -5,10 +5,14 @@ function run_hfoapp(hfoapp_dir, edf_file, out_csv, cfg_in)
 %
 % hfoapp_dir : HFOApp folder (added with genpath on top of the path, as HFOApp.mlapp does,
 %              so its bundled FieldTrip butter/filtfilt/hilbert shadow MATLAB's)
-% cfg_in     : struct with fields detector ('hfoapp' | 'ripplelab'), low, high, bptype,
-%              notch (0/1), notch_freq, notch_type, notch_bandwidth, epoch ([] = default:
-%              length of the whole recording), onset, inclusion, cycles, sd, min_dur_ms,
-%              channels ({} = all), evtype
+% cfg_in     : struct with fields detector ('hfoapp' | 'ripplelab' | 'ste'), low, high,
+%              bptype, notch (0/1), notch_freq, notch_type, notch_bandwidth, epoch ([] =
+%              default: length of the whole recording), onset, inclusion, cycles, sd,
+%              min_dur_ms, the STE fields (rms_win_ms, rms_sd, rms_min_ms, rms_gap_ms,
+%              rms_peaks, rms_peak_sd), channels ({} = all), evtype
+%
+% STE: the dialog passes the epoch of the RippleLab Hilbert field (HDEpochEditField), not
+% the STE one; here cfg.epoch is the case's epoch, so the detector function itself is run.
 
 addpath(genpath(hfoapp_dir));
 
@@ -64,6 +68,15 @@ switch cfg_in.detector
         cfg.z_thresh = cfg_in.sd;
         cfg.peak_thresh = cfg_in.sd;
         cfg.avg_method = 'epoch';
+    case 'ste'                             % the dialog's RMS fields, ms -> s as it does
+        cfg.method = 'ste';
+        cfg.epoch = epoch;
+        cfg.rs_win = cfg_in.rms_win_ms / 1000;
+        cfg.rs_thresh = cfg_in.rms_sd;
+        cfg.rs_min_dur = cfg_in.rms_min_ms / 1000;
+        cfg.min_dist = cfg_in.rms_gap_ms / 1000;
+        cfg.nocycle_thresh = cfg_in.rms_peaks;
+        cfg.peak_thresh = cfg_in.rms_peak_sd;
 end
 
 % ---- detection

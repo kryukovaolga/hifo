@@ -79,8 +79,9 @@ def bandstop(x: np.ndarray, fs: float, band: tuple[float, float], ftype: str = "
 
 def hfo_filt_data(x: np.ndarray, fs: float, bpfreq: tuple[float, float], bptype: str = "fir",
                   notch: bool = False, notch_freq: float = 60, notch_type: str = "fir",
-                  notch_bandwidth: float = 4) -> tuple[np.ndarray, np.ndarray]:
-    """Return (filtered signal, Hilbert envelope), like [filt_vec, amp] = HFOFiltData(...)."""
+                  notch_bandwidth: float = 4, with_envelope: bool = True) -> tuple[np.ndarray, np.ndarray | None]:
+    """Return (filtered signal, Hilbert envelope), like [filt_vec, amp] = HFOFiltData(...);
+    with_envelope=False: (filtered signal, None), for detectors that do not use it."""
     filt = bandpass(np.asarray(x, dtype=np.float64), fs, bpfreq, bptype)
     if notch:
         # Faithful to HFOFiltData.m: the loop runs once per harmonic but always
@@ -89,5 +90,5 @@ def hfo_filt_data(x: np.ndarray, fs: float, bpfreq: tuple[float, float], bptype:
         bs = (notch_freq - 0.5 * notch_bandwidth, notch_freq + 0.5 * notch_bandwidth)
         for _ in harmonics:
             filt = bandstop(filt, fs, bs, notch_type)
-    amp = envelope(filt)
-    return filt, amp
+    return filt, (envelope(filt) if with_envelope else None)
+

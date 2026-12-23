@@ -30,8 +30,8 @@ from hfo_detect.edf import EdfReader, read_header
 
 CHUNK_BYTES = 32 << 20  # raw bytes read at a time
 
-# Names of the scratch arrays blocked.py asks for (worker.js opens one OPFS file each).
-SCRATCH_NAMES = ("bandpass", "notch_a", "notch_b", "envelope")
+# Names of the scratch arrays blocked.py and ste.py ask for (worker.js opens one OPFS file each).
+SCRATCH_NAMES = ("bandpass", "notch_a", "notch_b", "envelope", "rms")
 
 # .adicht files are read in pieces: mmap would copy them whole into WebAssembly memory.
 ephys_file_readers.adicht.READ_IN_PIECES = True

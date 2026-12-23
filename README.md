@@ -3,7 +3,7 @@
 HFO analysis of LabChart, Neuralynx and EDF recordings — in your browser or on the command line.
 
 - Reads the original files: LabChart `.adicht`, Neuralynx sessions (folder or `.zip`), EDF.
-- Detects HFOs with HFOApp's automatic Hilbert detector, ported from MATLAB and checked event by event.
+- Detects HFOs with HFOApp's automatic detectors (Hilbert, STE), ported from MATLAB and checked event by event.
 - Processes whole folder trees, logs errors without stopping, resumes interrupted runs.
 - Writes the events in HFOApp's files (they open in EDF Viewer) and one CSV report.
 - Gives the same results in the browser, on a laptop or on a cluster.

@@ -1,13 +1,14 @@
 # How the detector works
 
-hifo has the two automatic detectors of HFOApp based on the Hilbert envelope:
+hifo has these automatic detectors of HFOApp:
 
 | Detector (`detector:`) | What it is |
 |---|---|
 | `hfoapp_hilbert` (default) | HFOApp's own Hilbert detector |
 | `ripplelab_hilbert` | the RippleLab variant that HFOApp also offers |
+| `ste` | Short Time Energy (RMS), from RippleLab (Staba 2002) |
 
-Both are ported from HFOApp's MATLAB code (`Functions/HFOAutoDetectorHil.m` in the [HFOApp repository](https://github.com/zelanolab/hfoapp)) and give the same events ([validation](hfoapp-validation.md)).
+They are ported from HFOApp's MATLAB code (`Functions/HFOAutoDetectorHil.m`, `HFOAutoDetectorSTE.m` in the [HFOApp repository](https://github.com/zelanolab/hfoapp)) and give the same events ([validation](hfoapp-validation.md)).
 
 ## The band defines the event
 
@@ -47,6 +48,27 @@ hifo's bands, with every key: [`configs/pipeline.yaml`](../configs/pipeline.yaml
 
 The same steps, except: the z-score is computed per epoch (not moving); one threshold (`sd_thresh`) for onset and peak; a minimum duration (`min_dur_ms`) instead of the cycles.
 
+## STE (Short Time Energy)
+
+1. **Filter**: as above (no envelope).
+2. **RMS**: square root of the mean of the squared filtered signal over a centred window of `rms_window_ms` (made an odd number of samples).
+3. **Candidates**: per epoch, runs of samples with RMS above its mean + `rms_sd_thresh` SD in the epoch, longer than `min_dur_ms`; candidates less than `min_gap_ms` apart are joined.
+4. **Keep** a candidate if the absolute filtered signal has at least `min_peaks` peaks above its mean + `peak_sd_thresh` SD in the epoch.
+
+There is no z-score: `PeakZscore` is `NaN` in the events file, as in HFOApp.
+
+| Setting (`params:`) | HFOApp's default |
+|---|---|
+| `epoch` | the whole recording |
+| `rms_window_ms` | 3 |
+| `rms_sd_thresh` | 5 |
+| `min_dur_ms` | 6 |
+| `min_gap_ms` | 10 |
+| `peak_sd_thresh` | 3 |
+| `min_peaks` | 6 |
+
+In HFOApp's Auto Detectors dialog, STE takes its epoch from the RippleLab Hilbert field, not from its own; hifo uses `epoch` as written.
+
 ## In HFOApp but not in hifo
 
 - **Semi-automatic marking**: the user clicks on an event; HFOApp searches ±0.5 s around the click, with the z-score of a 5-s baseline.
@@ -55,6 +77,5 @@ The same steps, except: the z-score is computed per epoch (not moving); one thre
 
 | Detector | Idea |
 |---|---|
-| STE (Staba 2002) | RMS over a 3-ms moving window; threshold mean + k·SD per epoch; minimum duration and number of peaks |
 | SLL (Gardner 2007) | line length (moving mean of the absolute differences); threshold a percentile per epoch |
 | MNI (Zelmann 2012) | RMS over 2 ms; threshold from a baseline of low wavelet entropy, or iterative when there is too little baseline |

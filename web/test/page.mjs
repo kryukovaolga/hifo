@@ -5,9 +5,10 @@
 //   cd web && python3 build.py --self-host-pyodide && (cd dist && python3 -m http.server 8001 --bind 127.0.0.1) &
 //   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
 //       --remote-debugging-port=9333 --user-data-dir=/tmp/hfo-chrome about:blank &
-//   node test/page.mjs DOWNLOAD_DIR FOLDER [--edf-out] [--max SECONDS] [--screenshots DIR] [--url http://127.0.0.1:8001/?workers=2]
+//   node test/page.mjs DOWNLOAD_DIR FOLDER [--detector NAME] [--edf-out] [--max SECONDS] [--screenshots DIR] [--url http://127.0.0.1:8001/?workers=2]
 //
-// FOLDER is given to the folder chooser. Default settings; the page gives up after
+// FOLDER is given to the folder chooser. Default settings (--detector: another algorithm of the
+// menu, with its default values); the page gives up after
 // --max seconds (default 900); --screenshots DIR saves the page at each step. Give it copies made with `cp -X` (see README).
 
 import WebSocket from "ws";
@@ -18,6 +19,7 @@ const flag = (name) => { const i = args.indexOf(name); return i >= 0 && args.spl
 const url = opt("--url", "http://127.0.0.1:8001/?workers=3");
 flag("--folder");                               // accepted for compatibility
 const edfOut = flag("--edf-out");
+const detector = opt("--detector", "");
 const selector = "#pickDir";
 const maxSeconds = Number(opt("--max", "900"));
 const shot = opt("--screenshots", "");         // folder: a PNG of the page at each step
@@ -71,6 +73,8 @@ console.log("recordings:\n" + await table("recordings"));
 console.log(await value("document.querySelector('#estimate').textContent + ' — ' + document.querySelector('#estimateNote').textContent"));
 await snap("2-recordings");
 await value("document.querySelector('#toSettings').click()");
+if (detector) await value(`(() => { const s = document.querySelector('select[name=detector]');
+  s.value = ${JSON.stringify(detector)}; s.dispatchEvent(new Event('change', { bubbles: true })); return s.value; })()`);
 await snap("3-settings");
 await value("document.querySelector('#go').click()");
 let snapped = false;

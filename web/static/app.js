@@ -59,16 +59,17 @@ const DEFAULTS = {
   notch: { enabled: false, freq: 60, type: "fir", bandwidth: 4 },
   channels: "all", duplicate_labels: "hfoapp",
 };
+// Per band, the parameters of each detector (the Hilbert ones: hifo's default bands; the
+// others: HFOApp's defaults, the same for every band).
+const STE = { rms_window_ms: 3, rms_sd_thresh: 5, min_dur_ms: 6, min_gap_ms: 10, peak_sd_thresh: 3, min_peaks: 6 };
 const DEFAULT_BANDS = [
-  { enabled: true, name: "HFO", freq: [100, 250], event_type: "ripple",
-    z_thresh: 2, peak_thresh: 2, nocycle_thresh: 4, sd_thresh: 5, min_dur_ms: 10 },
-  { enabled: true, name: "pHFO", freq: [250, 800], event_type: "fastripple",
-    z_thresh: 3, peak_thresh: 3, nocycle_thresh: 4, sd_thresh: 5, min_dur_ms: 10 },
+  { enabled: true, name: "HFO", freq: [100, 250], event_type: "ripple", params: {
+    hfoapp_hilbert: { z_thresh: 2, peak_thresh: 2, nocycle_thresh: 4 },
+    ripplelab_hilbert: { sd_thresh: 5, min_dur_ms: 10 }, ste: STE } },
+  { enabled: true, name: "pHFO", freq: [250, 800], event_type: "fastripple", params: {
+    hfoapp_hilbert: { z_thresh: 3, peak_thresh: 3, nocycle_thresh: 4 },
+    ripplelab_hilbert: { sd_thresh: 5, min_dur_ms: 10 }, ste: STE } },
 ];
-const DETECTOR_PARAMS = {
-  hfoapp_hilbert: ["z_thresh", "peak_thresh", "nocycle_thresh"],
-  ripplelab_hilbert: ["sd_thresh", "min_dur_ms"],
-};
 const EVENT_TYPES = ["gamma", "ripple", "fastripple", "ultrafast", "spike"];
 
 // ---- form <-> config ------------------------------------------------------------------
@@ -89,7 +90,8 @@ function bandRow(b) {
   type.value = b.event_type;
   const cells = [cell(keyed(el("input", { type: "checkbox", checked: b.enabled }), "enabled")),
     cell(input("name", b.name, "text")), cell(input("lo", b.freq[0])), cell(input("hi", b.freq[1])), cell(type)];
-  for (const [det, keys] of Object.entries(DETECTOR_PARAMS)) for (const k of keys) cells.push(cell(input(k, b[k]), det));
+  for (const [det, params] of Object.entries(b.params))
+    for (const [k, v] of Object.entries(params)) cells.push(cell(input(`${det}.${k}`, v), det));
   return el("tr", {}, cells);
 }
 
@@ -127,7 +129,7 @@ function getConfigs() {
     const lo = number(get("lo"), `${name}: low frequency`), hi = number(get("hi"), `${name}: high frequency`);
     if (!(lo < hi)) throw new Error(`${name}: the low frequency must be below the high one`);
     const params = { epoch };
-    for (const k of DETECTOR_PARAMS[det]) params[k] = number(get(k), `${name}: ${k}`);
+    for (const k of Object.keys(DEFAULT_BANDS[0].params[det])) params[k] = number(get(`${det}.${k}`), `${name}: ${k}`);
     bands.push({ name, freq: [lo, hi], cfg: {
       ...common, event_type: get("event_type").value,
       bandpass: { freq: [lo, hi], type: f("bp_type").value }, params } });

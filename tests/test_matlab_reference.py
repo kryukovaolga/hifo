@@ -2,7 +2,8 @@
 
 The MATLAB results (tests/data/matlab/<case>/<recording>.csv) were computed with HFOApp
 itself by tools/matlab_reference.py; see docs/hfoapp-validation.md. Every event must be the same:
-channel, first and last sample exactly, NoCycles / PeakZscore / AvgFreq to rounding; with
+channel, first and last sample exactly, NoCycles / PeakZscore / AvgFreq to rounding (PeakZscore
+NaN for STE, as in HFOApp); with
 whole-recording and with block processing.
 """
 

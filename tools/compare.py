@@ -16,8 +16,16 @@ from __future__ import annotations
 
 import argparse
 import collections
+import math
 import sys
 
+
+
+def _diff(a: float, b: float) -> float:
+    """|a - b|; NaN in both (STE has no PeakZscore) is no difference, NaN in one is infinite."""
+    if math.isnan(a) or math.isnan(b):
+        return 0.0 if math.isnan(a) and math.isnan(b) else math.inf
+    return abs(a - b)
 
 def parse(path):
     events = collections.OrderedDict()
@@ -54,7 +62,7 @@ def compare(ref, port, verbose=False, tol=0.005):
                 used.add(key)
                 q = pkeys[key]
                 for col in cols:
-                    maxdiff[col] = max(maxdiff[col], abs(ev[col] - q[col]))
+                    maxdiff[col] = max(maxdiff[col], _diff(ev[col], q[col]))
                 if ev["type"] != q["type"]:
                     c["type differs"] += 1
                     details.append(f"    type     {ev['s']}-{ev['e']}  ref '{ev['type']}'  port '{q['type']}'")

@@ -32,7 +32,9 @@ MATLAB results must be made again (below).
 
 `cases.yaml` covers HFOApp's defaults, hifo's two default bands, epochs that divide the
 recording and epochs that do not, IIR band-pass, FIR notch at 50 Hz, other thresholds, a
-fast-ripple band, the RippleLab detector (whole and 30-s epochs) and a subset of channels.
+fast-ripple band, the RippleLab detector (whole and 30-s epochs), a subset of channels, and the
+STE detector (HFOApp's defaults, other thresholds and epochs, a fast-ripple band, IIR band-pass
+with FIR notch).
 
 Left out: the IIR notch. Its filter is numerically ill-conditioned, so MATLAB and numpy give
 slightly different signals and the events can differ.
@@ -48,9 +50,9 @@ For every case and recording, with whole-recording and with block processing (30
 
 It also checks that hifo's default bands find every inserted burst.
 
-Result when the references were made (HFOApp of 2024-03-06, MATLAB R2026b): 459 events,
+Result when the references were made (HFOApp of 2024-03-06, MATLAB R2026b): 611 events,
 all the same; largest relative difference 1.5e-9 (PeakZscore, IIR band-pass), the others
-about 1e-14; with blocks 6e-6.
+about 1e-14; with blocks 6e-6. STE: 152 events, NoCycles and AvgFreq exactly equal.
 
 ## Making the MATLAB results again
 
@@ -66,4 +68,4 @@ python3 tools/matlab_reference.py compare                             # table: c
 `make` runs `tools/matlab/run_hfoapp.m` for every case. It does what the Run button of
 HFOApp's Auto Detectors dialog does (same file reading, same detection function), without
 the GUI. It writes every event at full precision. To add a case, add it to `cases.yaml`,
-then run `make` and `compare`.
+then run `make --only CASE` and `compare`.

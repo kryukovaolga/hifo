@@ -7,7 +7,8 @@ make: runs HFOApp's automatic detection without its GUI (tools/matlab/run_hfoapp
 every case of tests/data/matlab/cases.yaml on every recording of tests/data/recordings/,
 and writes tests/data/matlab/<case>/<recording>.csv (one row per event, full precision).
 Needs MATLAB with the Signal Processing Toolbox (fir1, findpeaks, buffer) and, for the
-RippleLab cases, the Statistics and Machine Learning Toolbox (zscore); HFOApp from
+RippleLab cases, the Statistics and Machine Learning Toolbox (zscore); `make --only CASE...`
+runs some cases only; HFOApp from
 https://github.com/zelanolab/hfoapp (unzipped folder, used as it is).
 
 compare: runs hfo_detect on the same cases and prints, per case and recording, the events
@@ -19,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -45,9 +47,9 @@ def load_cases() -> tuple[list[str], dict[str, config.Config]]:
 def matlab_struct(cfg: config.Config) -> str:
     """The cfg_in struct of run_hfoapp.m for one config."""
     d = config.as_dict(cfg)
-    p, ripplelab = d["params"], d["detector"] == "ripplelab_hilbert"
+    p = d["params"]
     v = {
-        "detector": "ripplelab" if ripplelab else "hfoapp",
+        "detector": {"ripplelab_hilbert": "ripplelab", "ste": "ste"}.get(d["detector"], "hfoapp"),
         "low": d["bandpass"]["freq"][0], "high": d["bandpass"]["freq"][1],
         "bptype": d["bandpass"]["type"],
         "notch": int(d["notch"]["enabled"]), "notch_freq": d["notch"]["freq"],
@@ -56,6 +58,9 @@ def matlab_struct(cfg: config.Config) -> str:
         "onset": p.get("z_thresh", 3), "inclusion": p.get("peak_thresh", 5),
         "cycles": p.get("nocycle_thresh", 3),
         "sd": p.get("sd_thresh", 5), "min_dur_ms": p.get("min_dur_ms", 10),
+        "rms_win_ms": p.get("rms_window_ms", 3), "rms_sd": p.get("rms_sd_thresh", 5),
+        "rms_min_ms": p.get("min_dur_ms", 6), "rms_gap_ms": p.get("min_gap_ms", 10),
+        "rms_peaks": p.get("min_peaks", 6), "rms_peak_sd": p.get("peak_sd_thresh", 3),
         "channels": [] if d["channels"] == "all" else d["channels"],
         "evtype": d["event_type"],
     }
@@ -71,8 +76,13 @@ def matlab_struct(cfg: config.Config) -> str:
     return "struct(" + ",".join(f"'{k}',{m(x)}" for k, x in v.items()) + ")"
 
 
-def make(hfoapp: Path, matlab: str) -> None:
+def make(hfoapp: Path, matlab: str, only: list[str] | None = None) -> None:
     recordings, cases = load_cases()
+    if only:
+        unknown = set(only) - set(cases)
+        if unknown:
+            raise SystemExit(f"unknown case(s): {sorted(unknown)}")
+        cases = {k: v for k, v in cases.items() if k in only}
     lines = [f"addpath('{MFILES}');"]
     for name, cfg in cases.items():
         (DATA / "matlab" / name).mkdir(parents=True, exist_ok=True)
@@ -105,7 +115,10 @@ def matlab_events(case: str, recording: str) -> dict[Key, tuple[float, float, fl
 
 
 def rel(a: float, b: float) -> float:
-    return 0.0 if a == b else abs(a - b) / max(abs(a), abs(b))
+    """Relative difference; 0 when both are NaN (STE has no PeakZscore)."""
+    if a == b or (math.isnan(a) and math.isnan(b)):
+        return 0.0
+    return abs(a - b) / max(abs(a), abs(b))
 
 
 def compare() -> int:
@@ -130,10 +143,11 @@ def main() -> int:
     mk = sub.add_parser("make", help="run HFOApp in MATLAB, write tests/data/matlab/")
     mk.add_argument("--hfoapp", type=Path, required=True, help="HFOApp folder")
     mk.add_argument("--matlab", default="matlab", help="the matlab executable (default: on PATH)")
+    mk.add_argument("--only", nargs="+", metavar="CASE", help="only these cases")
     sub.add_parser("compare", help="compare hfo_detect with the MATLAB results")
     a = ap.parse_args()
     if a.cmd == "make":
-        make(a.hfoapp, a.matlab)
+        make(a.hfoapp, a.matlab, a.only)
         return 0
     return compare()
 

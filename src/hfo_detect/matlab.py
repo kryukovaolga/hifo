@@ -7,6 +7,11 @@ import math
 import numpy as np
 
 
+def mround(x: float) -> float:
+    """MATLAB round: halves away from zero (Python's round goes to the even neighbour)."""
+    return float(np.sign(x) * np.floor(abs(x) + 0.5))
+
+
 def findpeaks_locs(y: np.ndarray, min_height: float | None = None) -> np.ndarray:
     """0-based locations returned by MATLAB findpeaks(y, 'MinPeakHeight', h).
 

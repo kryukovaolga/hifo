@@ -126,8 +126,9 @@ def envelope_blocked(x: np.ndarray, out: np.ndarray, block: int, margin: int) ->
 
 def hfo_filt_data_blocked(read: Reader, n: int, fs: float, ws: Workspace, block: int,
                           margin: int, bpfreq, bptype="fir", notch=False, notch_freq=60,
-                          notch_type="fir", notch_bandwidth=4) -> tuple[np.ndarray, np.ndarray]:
-    """Block version of filters.hfo_filt_data. Returns memory-mapped (filt, amp)."""
+                          notch_type="fir", notch_bandwidth=4, with_envelope=True) -> tuple[np.ndarray, np.ndarray | None]:
+    """Block version of filters.hfo_filt_data. Returns memory-mapped (filt, amp); amp is None
+    with with_envelope=False."""
     b, a = _coefficients(fs, tuple(bpfreq), bptype, stop=False, n_samples=n)
     pad = 3 * (max(len(a), len(b)) - 1)
     mean = blocked_mean_reader(read, n, block)
@@ -148,8 +149,9 @@ def hfo_filt_data_blocked(read: Reader, n: int, fs: float, ws: Workspace, block:
             for s in range(0, n, block):  # band-stop adds the mean back
                 filt[s:s + block] += m
 
-    amp = envelope_blocked(filt, ws.array("envelope", n), block, margin)
-    return filt, amp
+    if not with_envelope:
+        return filt, None
+    return filt, envelope_blocked(filt, ws.array("envelope", n), block, margin)
 
 
 def blocked_mean_reader(read: Reader, n: int, block: int) -> float:

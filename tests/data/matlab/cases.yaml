@@ -44,3 +44,19 @@ cases:
 
   channel-subset:                        # some channels only, not in file order
     channels: [CH2, CH1]
+
+  ste:                                   # Short Time Energy (RMS), HFOApp's defaults
+    detector: ste
+  ste-epoch-30:
+    detector: ste
+    bandpass: {freq: [100, 250]}
+    params: {epoch: 30, rms_sd_thresh: 3, min_peaks: 4}
+  ste-phfo:
+    detector: ste
+    event_type: fastripple
+    bandpass: {freq: [250, 800]}
+    params: {epoch: 7, rms_window_ms: 2, min_dur_ms: 4, min_gap_ms: 5, peak_sd_thresh: 2}
+  ste-iir-notch-50:
+    detector: ste
+    bandpass: {type: iir}
+    notch: {enabled: true, freq: 50, type: fir}

@@ -10,12 +10,15 @@ from typing import Any
 import yaml
 
 EVENT_TYPES = ("gamma", "ripple", "fastripple", "ultrafast", "spike")
-DETECTORS = ("hfoapp_hilbert", "ripplelab_hilbert")
+DETECTORS = ("hfoapp_hilbert", "ripplelab_hilbert", "ste")
 
 # Defaults from HFOApp's GUIs/ConfigAutoDetector.mlapp (startupFcn) and the main window Settings tab.
 DETECTOR_DEFAULTS: dict[str, dict[str, Any]] = {
     "hfoapp_hilbert": {"epoch": "whole", "z_thresh": 3, "peak_thresh": 5, "nocycle_thresh": 3},
     "ripplelab_hilbert": {"epoch": "whole", "sd_thresh": 5, "min_dur_ms": 10},
+    # Short Time Energy (RMS) detector, the dialog's "RMS" fields
+    "ste": {"epoch": "whole", "rms_window_ms": 3, "rms_sd_thresh": 5, "min_dur_ms": 6,
+            "min_gap_ms": 10, "peak_sd_thresh": 3, "min_peaks": 6},
 }
 
 # Values HFOApp writes in the header line "Onset threshold ...; Baseline: ..." (main window
@@ -82,7 +85,7 @@ def from_dict(d: dict[str, Any], source: str = "<dict>") -> Config:
 
     cfg.detector = d.get("detector", cfg.detector)
     if cfg.detector not in DETECTORS:
-        raise ValueError(f"detector must be one of {DETECTORS} (STE/SLL/MNI not ported yet)")
+        raise ValueError(f"detector must be one of {DETECTORS}")
 
     cfg.event_type = d.get("event_type", cfg.event_type)
     if cfg.event_type not in EVENT_TYPES:

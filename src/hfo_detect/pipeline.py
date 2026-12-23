@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .config import Config
 from .detectors import Events, detect_hilbert, detect_hilbert_blocked
+from .ste import detect_ste, detect_ste_blocked
 from .edf import EdfHeader, EdfReader
 
 log = logging.getLogger(__name__)
@@ -58,6 +59,8 @@ class _Plan:
     to_analyze: list[int]
     kwargs: dict                 # common + detector arguments
     blocks: bool
+    whole_fn: object = detect_hilbert
+    blocked_fn: object = detect_hilbert_blocked
     block: int = 0
     margin: int = 0
 
@@ -81,16 +84,21 @@ def _plan(h, cfg: Config) -> _Plan:
                   notch_freq=cfg.notch_freq, notch_type=cfg.notch_type,
                   notch_bandwidth=cfg.notch_bandwidth, epoch=epoch)
 
+    fns = (detect_hilbert, detect_hilbert_blocked)
     if cfg.detector == "hfoapp_hilbert":
         det = dict(z_thresh=p["z_thresh"], peak_thresh=p["peak_thresh"],
                    nocycle_thresh=p["nocycle_thresh"], avg_method="mov")
-    else:  # ripplelab_hilbert
+    elif cfg.detector == "ripplelab_hilbert":
         det = dict(z_thresh=p["sd_thresh"], peak_thresh=p["sd_thresh"],
                    dur_thresh=p["min_dur_ms"] / 1000, avg_method="epoch")
+    else:  # ste
+        det = {k: p[k] for k in ("rms_window_ms", "rms_sd_thresh", "min_dur_ms", "min_gap_ms",
+                                 "peak_sd_thresh", "min_peaks")}
+        fns = (detect_ste, detect_ste_blocked)
 
     proc = cfg.processing
     blocks = proc["mode"] == "blocks" or (proc["mode"] == "auto" and n > proc["max_whole_samples"])
-    plan = _Plan(labels, to_analyze, {**common, **det}, blocks)
+    plan = _Plan(labels, to_analyze, {**common, **det}, blocks, *fns)
     if blocks:
         plan.block = int(round(proc["block_seconds"] * srate))
         plan.margin = int(round(proc["margin_seconds"] * srate))
@@ -128,12 +136,12 @@ def run_bands(source, cfgs: list[Config]) -> list[RunResult]:
                 read = cached.read_range if cached is not None else (lambda s, e, i=i: reader.read_range(i, s, e))
                 for k, p in todo:
                     if p.blocks:
-                        ev = detect_hilbert_blocked(read, n, srate, block=p.block, margin=p.margin,
-                                                    tmp_dir=cfgs[k].processing["tmp_dir"], **p.kwargs)
+                        ev = p.blocked_fn(read, n, srate, block=p.block, margin=p.margin,
+                                      tmp_dir=cfgs[k].processing["tmp_dir"], **p.kwargs)
                     else:
                         # the detector does not modify the signal: the same array serves every band
-                        ev = detect_hilbert(signal if signal is not None else reader.read_channel(i),
-                                            srate, **p.kwargs)
+                        ev = p.whole_fn(signal if signal is not None else reader.read_channel(i),
+                                      srate, **p.kwargs)
                     log.info("%s: %d events", p.labels[i], len(ev))
                     results[k].append(ChannelResult(p.labels[i], ev))
             del signal
