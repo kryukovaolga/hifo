@@ -52,6 +52,9 @@ def main(argv: list[str] | None = None) -> int:
     with source.open_sources(rec) as items:
         for stem, reader in items:
             for res, cfg in zip(pipeline.run_bands(reader, cfgs), cfgs):
+                if res is None:
+                    print(f"{stem}: {pipeline.skip_reason(cfg, reader.header.srate)}")
+                    continue
                 ev_path, sm_path = writer.output_paths(rec, args.out_dir, cfg, stem)
                 ev_path.parent.mkdir(parents=True, exist_ok=True)
                 writer.write(res, ev_path, sm_path, strict=args.strict_hfoapp)

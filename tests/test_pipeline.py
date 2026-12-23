@@ -308,3 +308,18 @@ def test_wrong_bands_stop_before_the_run(tmp_path, band, capsys):
     assert main(["run", str(tmp_path / "in"), "-o", str(tmp_path / "out"), "-c", str(tmp_path / "s.yaml"),
                  "--dry-run"]) == 1
     assert "error:" in capsys.readouterr().err and not (tmp_path / "out").exists()
+
+
+def test_band_above_half_the_sampling_rate_skipped(tmp_path):
+    """A 1-kHz recording: the 250-800 Hz band cannot be filtered, the 100-250 Hz one is analyzed."""
+    (tmp_path / "in").mkdir()
+    rng = np.random.default_rng(0)
+    write_synthetic(tmp_path / "in" / "r.adicht", [SynthChannel("A")],
+                    [SynthRecord(ticks=60000, data={0: np.round(rng.normal(0, 100, 60000)).astype(int)})],
+                    tick_rate=1000)
+    run(tmp_path / "in", tmp_path / "out", settings_mod.load(), say=lambda s: None)
+    files = sorted(p.name for p in (tmp_path / "out" / "r").iterdir())
+    assert "r_HFO_100-250Hz_events.txt" in files and not any("pHFO" in f for f in files)
+    rows = _report(tmp_path / "out")
+    assert rows[0]["Status"] == "done" and rows[0]["HFO events"] != "" and rows[0]["pHFO events"] == ""
+    assert "pHFO (250-800 Hz) skipped" in rows[0]["Problem"]

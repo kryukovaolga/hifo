@@ -105,14 +105,11 @@
           <select name="epoch_mode"><option value="whole">whole recording</option><option value="sec">seconds…</option></select>
         </label>
         <label class="epoch-sec">Epoch (s)<input name="epoch_sec" type="number" min="0" step="any"></label>
-        <p class="hint">Epoch = window over which the background, and so the threshold, is computed. 600 s is recommended (HFOApp's default is the whole recording); for MNI, HFOApp's 10 s.</p>
-      </fieldset>
-
-      <fieldset>
-        <legend><label class="inline"><input name="notch" type="checkbox"> Notch filter</label></legend>
-        <label>Frequency (Hz)<input name="notch_freq" type="number" step="any"></label>
-        <label>Bandwidth (Hz)<input name="notch_bw" type="number" step="any"></label>
-        <label>Filter
+        <p class="hint">Epoch: the window for the background and the threshold; 600 s recommended (HFOApp: whole recording; MNI: 10 s).</p>
+        <label class="inline notch"><input name="notch" type="checkbox"> Notch filter (line noise)</label>
+        <label class="notch-field">Frequency (Hz)<input name="notch_freq" type="number" step="any"></label>
+        <label class="notch-field">Bandwidth (Hz)<input name="notch_bw" type="number" step="any"></label>
+        <label class="notch-field">Filter
           <select name="notch_type"><option value="fir">FIR</option><option value="iir">IIR (unstable, see algorithms.md)</option></select>
         </label>
       </fieldset>

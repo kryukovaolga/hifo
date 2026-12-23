@@ -42,7 +42,7 @@ One row per recording, block, subject and channel; one row per recording that fa
 | Start, Duration (h) | the block's start (local time) and length |
 | Sampling rate (Hz), Reference, Low cutoff (Hz), High cutoff (Hz) | the channel's montage, where the file states it |
 | Comments | how many comments the block has |
-| `<band>` events, `<band>` per hour | the channel's events in each band |
+| `<band>` events, `<band>` per hour | the channel's events in each band; empty when the band was skipped (see below) |
 
 ```
 Recording,Subject,Block,Channel,Status,Problem,Start,Duration (h),Sampling rate (Hz),Reference,Low cutoff (Hz),High cutoff (Hz),Comments,HFO events,HFO per hour,pHFO events,pHFO per hour
@@ -56,6 +56,8 @@ What to check first:
 2. Is a subject `unknown`, or a duration odd?
 3. Does a channel have 0 events, or many more than the others? (a broken channel, noise, a wrong reference)
 4. Open a recording with its `_events.txt` in EDF Viewer and look at some events on each channel.
+
+A band is **skipped** in a recording whose sampling rate is too low for it (its upper edge must be below half the sampling rate: 250–800 Hz needs more than 1600 Hz): no files for that band, empty columns, the reason in *Problem*; the other bands are analyzed.
 
 ## The events: HFOApp's files
 
@@ -105,7 +107,7 @@ One JSON object per line, added as things happen and never rewritten: an interru
 | `start` | source, kind, fingerprint of the files, output folder, fingerprint of the settings, steps |
 | `block` | per block and subject: name, subject and how it was found, exact start, length, sampling rate, comments, channels (units, scale, hardware filters, reference) |
 | `step` | each step (`describe`, `metadata`, `edf`, `detect`): `started`, `done` (seconds, files) or `failed` |
-| `hfo` | per block and band: edges, files, events in total and per channel |
+| `hfo` | per block and band: edges, files, events in total and per channel; or `skipped` and why |
 | `warning` | a message from the readers or the detector |
 | `end` | `processed` or `failed`, seconds, error |
 

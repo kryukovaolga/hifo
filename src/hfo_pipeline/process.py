@@ -254,13 +254,18 @@ def _detect(item: Item, folder: Path, settings: Settings, log: RecordingLog) -> 
             results = pipeline.run_bands(reader, cfgs)
             block["hfo"] = {}
             for res, cfg in zip(results, cfgs):
+                band = cfg.name or cfg.event_type
+                if res is None:                 # not possible at this sampling rate: no files
+                    block["hfo"][band] = {"low_hz": cfg.bpfreq[0], "high_hz": cfg.bpfreq[1],
+                                          "skipped": pipeline.skip_reason(cfg, reader.header.srate)}
+                    log.write("hfo", block=stem, band=band, **block["hfo"][band])
+                    continue
                 ev, sm = writer.output_paths(item.path, folder, cfg, stem)
                 writer.write(res, ev, sm)
                 out += [ev, sm]
-                band = cfg.name or cfg.event_type
                 block["hfo"][band] = {"low_hz": cfg.bpfreq[0], "high_hz": cfg.bpfreq[1], "events_file": ev.name,
                                       "summary_file": sm.name, "events": sum(len(c.events) for c in res.channels),
                                       "per_channel": {c.label: len(c.events) for c in res.channels}}
                 log.write("hfo", block=stem, band=band, **block["hfo"][band])
-            log.line(f"detect {stem} done: { {k: v['events'] for k, v in block['hfo'].items()} }")
+            log.line(f"detect {stem} done: { {k: v.get('events', 'skipped') for k, v in block['hfo'].items()} }")
     return out

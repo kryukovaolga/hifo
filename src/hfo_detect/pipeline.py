@@ -118,15 +118,32 @@ def _plan(h, cfg: Config) -> _Plan:
     return plan
 
 
+def skip_reason(cfg: Config, srate: float) -> str | None:
+    """Why a band cannot be analyzed at this sampling rate (None if it can): its upper edge
+    must be below half the sampling rate, or the band-pass filter cannot be made."""
+    low, high = cfg.bpfreq
+    if high >= srate / 2:
+        name = f"{cfg.name} " if cfg.name else ""
+        return (f"band {name}({low:g}-{high:g} Hz) skipped: its upper edge is not below half the "
+                f"sampling rate ({srate / 2:g} Hz)")
+    return None
+
+
 def run(source, cfg: Config) -> RunResult:
     """source: an EDF path, or an open reader with the same interface (source.BlockSource:
     a block of an original recording, read directly)."""
-    return run_bands(source, [cfg])[0]
+    ctx = EdfReader(source) if isinstance(source, (str, Path)) else nullcontext(source)
+    with ctx as reader:
+        res = run_bands(reader, [cfg])[0]
+        if res is None:
+            raise ValueError(skip_reason(cfg, reader.header.srate))
+        return res
 
 
-def run_bands(source, cfgs: list[Config]) -> list[RunResult]:
+def run_bands(source, cfgs: list[Config]) -> list[RunResult | None]:
     """Several configs (bands) on one recording, one RunResult each, the same as calling
-    run() once per config. Each channel is read once for all of them: in memory for
+    run() once per config; None for a band the sampling rate does not allow (skip_reason,
+    logged as a warning), so the other bands are still analyzed. Each channel is read once for all of them: in memory for
     whole-signal processing; for block processing a reader with a `cached` method (an
     original recording, whose samples must be decoded) keeps the channel's integer counts
     in memory or in a scratch file, while an EDF is read again (memory-mapped, cheap)."""
@@ -134,6 +151,18 @@ def run_bands(source, cfgs: list[Config]) -> list[RunResult]:
     with ctx as reader:
         h = reader.header
         srate, n = h.srate, h.n_samples
+        skipped = [skip_reason(cfg, srate) for cfg in cfgs]
+        for why in filter(None, skipped):
+            log.warning(why)
+        keep = [k for k, why in enumerate(skipped) if why is None]
+        if not keep:
+            return [None] * len(cfgs)
+        out = run_bands(reader, [cfgs[k] for k in keep]) if len(keep) < len(cfgs) else None
+        if out is not None:
+            full: list[RunResult | None] = [None] * len(cfgs)
+            for k, r in zip(keep, out):
+                full[k] = r
+            return full
         plans = [_plan(h, cfg) for cfg in cfgs]
         results: list[list[ChannelResult]] = [[] for _ in cfgs]
         for i in sorted(set().union(*(p.to_analyze for p in plans))):

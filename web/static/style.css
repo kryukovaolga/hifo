@@ -88,6 +88,8 @@ legend { padding: 0 4px; font-weight: 600; }
 legend small { font-weight: 400; color: var(--muted); }
 fieldset > label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--muted); }
 fieldset > label.inline { flex-direction: row; color: var(--text); flex-basis: 100%; }
+fieldset > label.notch { flex-basis: auto; align-self: center; margin-top: 2px; }
+fieldset > label[hidden] { display: none; }
 input[type=number], input[type=text], select { font: inherit; color: var(--text); background: var(--card);
   border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; min-width: 110px; }
 input[type=number] { width: 110px; }

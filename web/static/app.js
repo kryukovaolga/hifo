@@ -147,7 +147,7 @@ function syncForm() {
   const det = f("detector").value;
   form.querySelectorAll("[data-det]").forEach((el) => (el.hidden = el.dataset.det !== det));
   $(".epoch-sec").hidden = f("epoch_mode").value !== "sec";
-  for (const n of ["notch_freq", "notch_bw", "notch_type"]) f(n).disabled = !f("notch").checked;
+  form.querySelectorAll(".notch-field").forEach((el) => (el.hidden = !f("notch").checked));
 }
 form.addEventListener("change", syncForm);
 f("detector").addEventListener("change", () => {
@@ -435,7 +435,11 @@ function showResults(recs, st, counts, secs, reportName) {
     blocks.forEach((b, i) => rows.push(el("tr", {}, [
       i === 0 ? nameCell(it) : el("td"),
       el("td", { textContent: b.subject }),
-      ...bands.map((n) => el("td", { className: "num", textContent: okRec ? (b.hfo?.[n]?.events ?? 0) : "" })),
+      ...bands.map((n) => {
+        const v = b.hfo?.[n];   // skipped: the band is not below half the sampling rate
+        return v?.skipped ? el("td", { className: "num", textContent: "–", title: v.skipped })
+          : el("td", { className: "num", textContent: okRec ? (v?.events ?? 0) : "" });
+      }),
       el("td", { className: `status ${okRec ? "ok" : "err"}`, textContent: okRec ? "✓" : `✗ ${lg?.run.error ?? "not run"}` })])));
   }
   $("#results tbody").replaceChildren(...rows);
