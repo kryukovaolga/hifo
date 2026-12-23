@@ -10,7 +10,7 @@ from typing import Any
 import yaml
 
 EVENT_TYPES = ("gamma", "ripple", "fastripple", "ultrafast", "spike")
-DETECTORS = ("hfoapp_hilbert", "ripplelab_hilbert", "ste", "sll")
+DETECTORS = ("hfoapp_hilbert", "ripplelab_hilbert", "ste", "sll", "mni")
 
 # Defaults from HFOApp's GUIs/ConfigAutoDetector.mlapp (startupFcn) and the main window Settings tab.
 DETECTOR_DEFAULTS: dict[str, dict[str, Any]] = {
@@ -22,7 +22,16 @@ DETECTOR_DEFAULTS: dict[str, dict[str, Any]] = {
     # Short Line Length detector, the dialog's "SLL" fields
     "sll": {"epoch": "whole", "window_ms": 5, "percentile": 97.5, "min_dur_ms": 12,
             "equalize": False},
+    # MNI detector, the dialog's "MNI" fields; seed: MATLAB's rng seed for the random baseline
+    # reference (0 = MATLAB's default state)
+    "mni": {"epoch": 10, "chf_epoch_s": 60, "chf_percentile": 95, "min_dur_ms": 10,
+            "min_gap_ms": 10, "percentile": 99.9999, "baseline_window_ms": 125,
+            "baseline_shift": 0.5, "baseline_thresh": 0.67, "baseline_min_s": 5, "seed": 0},
 }
+
+# Time of each detector relative to the Hilbert ones (1-h LabChart recording, 6 channels,
+# 2 bands; command line and web app agree within 25 %): for time estimates only.
+RELATIVE_TIME = {"hfoapp_hilbert": 1.0, "ripplelab_hilbert": 1.0, "ste": 0.5, "sll": 0.6, "mni": 3.2}
 
 # Values HFOApp writes in the header line "Onset threshold ...; Baseline: ..." (main window
 # Settings tab defaults). They do not affect automatic detection; they are only written in

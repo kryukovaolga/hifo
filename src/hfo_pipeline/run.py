@@ -26,13 +26,15 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from typing import Callable
 
+from hfo_detect.config import RELATIVE_TIME
+
 from .discover import Item, discover
 from .process import already_done, append_line, describe, log_path, output_folder, process
 from .report import LOG_SUFFIX, read_recording_log, run_prefix, write_report
 from .settings import Settings
 
 PACKAGES = ["hifo", "adichtion", "numpy", "scipy", "PyYAML"]
-SECONDS_PER_CHANNEL_HOUR_AND_BAND = 2.2     # one process, Apple M1 (docs: benchmark)
+SECONDS_PER_CHANNEL_HOUR_AND_BAND = 2.2     # one process, Apple M1, Hilbert (docs: benchmark)
 
 
 def versions() -> dict:
@@ -57,6 +59,8 @@ def default_output(in_root: str | Path) -> Path:
 
 def run(in_root: str | Path, out_root: str | Path | None, settings: Settings, *, dry_run: bool = False,
         force: bool = False, workers: int | None = None, say: Callable[[str], None] = print) -> dict:
+    if settings.step("detect"):
+        settings.bands()        # wrong band settings: one error now, not one per recording
     in_root = Path(in_root).resolve()
     out_root = Path(out_root).resolve() if out_root else default_output(in_root)
     if out_root == in_root:
@@ -180,7 +184,9 @@ def _process_all(todo, in_root, out_root, settings, workers, rows, say, log, run
 
 
 def _dry_run(todo, rows, settings, say, log) -> None:
-    bands = len(settings.detect["bands"]) or 2
+    # bands, each weighted by its detector's speed (a band given as a file path: as Hilbert)
+    bands = sum(RELATIVE_TIME.get(b.get("detector", "hfoapp_hilbert"), 1.0) if isinstance(b, dict) else 1.0
+                for b in settings.detect["bands"]) or 2
     total = 0.0
     for i in todo:
         try:
@@ -191,7 +197,8 @@ def _dry_run(todo, rows, settings, say, log) -> None:
         except Exception as e:
             rows[i.path] = {"status": "unreadable", "reason": f"{type(e).__name__}: {e}"}
     say(f"dry run: {len(todo)} recording(s) to process, detection ≈ {total / 3600:.1f} h with one "
-        f"process (rough estimate, {SECONDS_PER_CHANNEL_HOUR_AND_BAND} s per channel-hour and band)")
+        f"process (rough estimate, {SECONDS_PER_CHANNEL_HOUR_AND_BAND} s per channel-hour and band with the Hilbert "
+        f"detector)")
     log("estimate", recordings=len(todo), hours_one_process=round(total / 3600, 2))
 
 

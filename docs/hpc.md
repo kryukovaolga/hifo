@@ -72,5 +72,5 @@ Keep `/scratch/user/recordings_results` only if you still need it there. Cluster
 - **After a stop** (time limit, node failure): `sbatch ~/run.sbatch` again; recordings already done are skipped.
 - **Other settings**: recordings already done are analyzed again and their results replaced; to keep the old ones, rename the `_results` folder first.
 - **Never two jobs on the same folders** at the same time.
-- **Resources**: about 1 GB of memory and 5 GB of temporary disk per CPU for 24-h recordings (on the same disk as the results); about 25–60 s per CPU per recording-hour (6 channels, 4 kHz).
+- **Resources**: about 1 GB of memory and 5 GB of temporary disk per CPU for 24-h recordings (on the same disk as the results; `run_pipeline.sbatch` asks for 2 GB of memory per CPU, for margin); about 25–60 s per CPU per recording-hour with the Hilbert detector (6 channels, 4 kHz, two bands), about 3 times more with MNI.
 - **No internet on the cluster**: on a computer with internet, `pip download -r requirements.txt "setuptools>=77" -d wheels --only-binary=:all: --platform manylinux2014_x86_64 --platform manylinux_2_28_x86_64 --python-version 3.13`, copy `wheels/` to the cluster and add `--no-index --find-links /path/to/wheels` to the `pip install` lines of `hpc/setup_env.sh`.

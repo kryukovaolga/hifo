@@ -299,3 +299,12 @@ def test_default_output_and_temporary_files(tmp_path, monkeypatch, workers):
     if workers == 1:
         assert seen and all(Path(p).parent.parent == out and Path(p).parent.name.startswith(".tmp-") for p in seen)
     assert {i["status"] for i in _summary(out).values()} == {"processed"}
+
+
+@pytest.mark.parametrize("band", ["{name: X, detector: foo}", "{name: X, detector: ste, params: {sd_thresh: 3}}"])
+def test_wrong_bands_stop_before_the_run(tmp_path, band, capsys):
+    _tree(tmp_path / "in")
+    (tmp_path / "s.yaml").write_text(f"detect:\n  bands:\n    - {band}\n")
+    assert main(["run", str(tmp_path / "in"), "-o", str(tmp_path / "out"), "-c", str(tmp_path / "s.yaml"),
+                 "--dry-run"]) == 1
+    assert "error:" in capsys.readouterr().err and not (tmp_path / "out").exists()

@@ -10,7 +10,7 @@
 # already done are skipped.
 #SBATCH --job-name=hifo
 #SBATCH --cpus-per-task=16        # recordings analyzed at the same time
-#SBATCH --mem=32G                 # about 2 GB per CPU
+#SBATCH --mem=32G                 # 2 GB per CPU (about 1 GB used, the rest margin)
 #SBATCH --time=1-00:00:00         # days-hours:minutes:seconds
 #SBATCH --output=hifo-%j.out      # the job's messages (%j = job number)
 ##SBATCH --partition=NAME         # remove one '#' and write the cluster's queue

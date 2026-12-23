@@ -79,3 +79,29 @@ cases:
     detector: sll
     bandpass: {freq: [100, 250]}
     params: {epoch: 30, equalize: true}
+
+  mni:                                   # MNI, HFOApp's defaults (10-s epochs)
+    detector: mni
+  mni-hfo:
+    detector: mni
+    bandpass: {freq: [100, 250]}
+    params: {epoch: 5, percentile: 99.9, seed: 7}
+  mni-phfo:
+    detector: mni
+    event_type: fastripple
+    bandpass: {freq: [250, 500]}
+    params: {min_dur_ms: 6, min_gap_ms: 5, baseline_thresh: 0.8}
+  mni-no-baseline:                       # too little baseline: the iterative (CHF) threshold
+    detector: mni
+    params: {baseline_min_s: 59, chf_epoch_s: 20}
+  # On the synthetic noise few windows have an entropy below 0.67 of white noise's, so the
+  # cases above use the iterative threshold; these two find enough baseline (gamma fit per
+  # epoch inside it, threshold 0 elsewhere).
+  mni-baseline:
+    detector: mni
+    params: {baseline_thresh: 0.9}
+  mni-baseline-phfo:
+    detector: mni
+    event_type: fastripple
+    bandpass: {freq: [250, 500], type: iir}
+    params: {epoch: 5, baseline_thresh: 0.92, baseline_shift: 0.25, seed: 3}

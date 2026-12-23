@@ -4,7 +4,7 @@ Implemented: Hilbert detector, in both variants exposed by HFOApp's Auto Detecto
 (HFOApp's GUIs/ConfigAutoDetector.mlapp, Functions/HFOAutoDetectorHil.m):
 - 'hfoapp_hilbert'    : avg_method 'mov', onset + inclusion thresholds + number of cycles;
 - 'ripplelab_hilbert' : avg_method 'epoch', one SD threshold + minimum duration.
-STE: ste.py; SLL: sll.py. MNI is not ported yet.
+STE: ste.py; SLL: sll.py; MNI: mni.py.
 """
 
 from __future__ import annotations

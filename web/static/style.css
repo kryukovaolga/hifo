@@ -95,6 +95,7 @@ input[type=number] { width: 110px; }
 .scroll { width: 100%; overflow-x: auto; }
 #bands th, #bands td { padding: 4px 4px; border: none; }
 #bands input[type=number] { width: 58px; min-width: 0; }
+#bands input[data-key$=".percentile"] { width: 90px; }
 #bands input[type=text] { width: 80px; min-width: 0; }
 #bands select { min-width: 0; }
 .channels { display: flex; flex-wrap: wrap; gap: 6px 14px; }

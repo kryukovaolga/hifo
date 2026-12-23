@@ -35,7 +35,7 @@ The program's zip is named after the build, so during an update a page never run
 ```bash
 cd web && npm install                                    # Pyodide for Node
 node test/check.mjs FOLDER OUT [BANDS.yaml]             # the page's pipeline, in Node
-node test/page.mjs DOWNLOADS FOLDER [--screenshots DIR]  # the real page, in headless Chrome
+node test/page.mjs DOWNLOADS FOLDER [--detector NAME] [--screenshots DIR]  # the real page, in headless Chrome
 ```
 
 - `check.mjs` gives the same files as `hfo-pipeline run FOLDER -o OUT` with `detect: processing: {max_whole_samples: 10000000}` (options: the file's header).

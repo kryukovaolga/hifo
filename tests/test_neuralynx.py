@@ -49,7 +49,7 @@ def session(folder: Path, gap_after=None, lay=True) -> dict:
             data[(group, label)] = x
             write_ncs(folder / f"{group} {label}.ncs", f"{group} {label}", x, first_valid=256, gap_after=gap_after)
     if lay:
-        (folder / f"R1 C1.lay").write_text(
+        (folder / "R1 C1.lay").write_text(
             "[FileInfo]\nFile=R1 C1.ncs\nFileType=Neuralynx\n\n[Comments]\n"
             "0.5,0.000000,0,65536,start, with comma\n2.25,1.5,0,65536,Seizure (R2)\n")
     return data

@@ -74,6 +74,8 @@
               <th data-det="ste">Min duration (ms)</th><th data-det="ste">Min gap (ms)</th>
               <th data-det="ste">Peak threshold (SD)</th><th data-det="ste">Min peaks</th>
               <th data-det="sll">Window (ms)</th><th data-det="sll">Percentile</th><th data-det="sll">Min duration (ms)</th>
+              <th data-det="mni">Percentile</th><th data-det="mni">Min duration (ms)</th><th data-det="mni">Min gap (ms)</th>
+              <th data-det="mni">Baseline entropy</th>
             </tr></thead>
             <tbody></tbody>
           </table>
@@ -82,6 +84,7 @@
         <p class="hint" data-det="ripplelab_hilbert">SD threshold: where an event starts and ends, and how high it must be. Min duration: shorter events are dropped.</p>
         <p class="hint" data-det="ste">Events: where the RMS of the filtered signal is above its threshold, for at least the minimum duration; closer than the gap, joined. Kept with at least “Min peaks” peaks above the peak threshold. Defaults: HFOApp's.</p>
         <p class="hint" data-det="sll">Events: where the line length of the filtered signal (mean absolute change over the window) is above the given percentile of its epoch, for longer than the minimum duration. Defaults: HFOApp's.</p>
+        <p class="hint" data-det="mni">Baseline: 125-ms windows whose wavelet entropy is below “Baseline entropy” × that of white noise. Threshold: the percentile of a gamma distribution fitted to the RMS of each epoch of baseline (with too little baseline, an iterative fit per minute). Events: RMS above it for longer than the minimum duration; closer than the gap, joined. Defaults: HFOApp's (epoch 10 s).</p>
       </fieldset>
 
       <fieldset>
@@ -92,7 +95,7 @@
             <option value="ripplelab_hilbert">RippleLab Hilbert</option>
             <option value="ste">STE (Short Time Energy, RMS)</option>
             <option value="sll">SLL (Short Line Length)</option>
-            <option disabled>MNI (not available yet)</option>
+            <option value="mni">MNI</option>
           </select>
         </label>
         <label>Filter
@@ -102,7 +105,7 @@
           <select name="epoch_mode"><option value="whole">whole recording</option><option value="sec">seconds…</option></select>
         </label>
         <label class="epoch-sec">Epoch (s)<input name="epoch_sec" type="number" min="0" step="any"></label>
-        <p class="hint">Epoch = window over which the background, and so the threshold, is computed. 600 s is recommended (HFOApp's default is the whole recording).</p>
+        <p class="hint">Epoch = window over which the background, and so the threshold, is computed. 600 s is recommended (HFOApp's default is the whole recording); for MNI, HFOApp's 10 s.</p>
       </fieldset>
 
       <fieldset>
@@ -110,7 +113,7 @@
         <label>Frequency (Hz)<input name="notch_freq" type="number" step="any"></label>
         <label>Bandwidth (Hz)<input name="notch_bw" type="number" step="any"></label>
         <label>Filter
-          <select name="notch_type"><option value="fir">FIR</option><option value="iir">IIR (unstable, see docs)</option></select>
+          <select name="notch_type"><option value="fir">FIR</option><option value="iir">IIR (unstable, see algorithms.md)</option></select>
         </label>
       </fieldset>
 
@@ -180,7 +183,7 @@
 
 <footer class="page">
   <p>A research tool, not a medical device: automatic detections must be reviewed by a person.</p>
-  <p>Detection algorithms: HFOApp's, ported to Python — Zhou et al., <i>eNeuro</i> 2021
+  <p>Detection algorithms: HFOApp's automatic detectors, ported to Python — Zhou et al., <i>eNeuro</i> 2021
      (<a href="https://doi.org/10.1523/ENEURO.0509-20.2021" target="_blank" rel="noopener">article</a>) ·
      <a href="https://github.com/zelanolab/hfoapp" target="_blank" rel="noopener">HFOApp (MATLAB)</a></p>
   <p>Viewer for the recordings and the <code>.txt</code> event files: <a href="https://blog.giugliano.info/EDFviewer/" target="_blank" rel="noopener">EDF Viewer</a>

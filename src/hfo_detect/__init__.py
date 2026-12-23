@@ -2,12 +2,13 @@
 
 HFOApp (Zhou et al., "HFOApp: A MATLAB graphical user interface for high frequency
 oscillation marking", eNeuro 8(5), 2021; MATLAB, GNU GPL v3) is the original work: the
-algorithms here are its own (Hilbert detector of HFOApp, and of RippleLab as exposed by
-HFOApp), ported line by line and checked event by event against HFOApp run in MATLAB.
+algorithms here are its own (its Hilbert detector, and the RippleLab Hilbert, STE, SLL and
+MNI detectors as HFOApp runs them), ported line by line and checked event by event against HFOApp run in MATLAB.
 Nothing new is invented here; differences on purpose are documented where they occur.
 
 Layers:
-    core   -- filters, detectors, matlab (MATLAB-compatible helpers), blocked processing:
+    core   -- filters, detectors (Hilbert), ste, sll, mni, matlab (MATLAB-compatible helpers),
+              blocked processing:
               functions on arrays, no I/O
     io     -- edf (streamed reader), source (original recordings read directly),
               writer (HFOApp's text files)

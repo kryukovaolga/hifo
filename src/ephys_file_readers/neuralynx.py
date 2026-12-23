@@ -24,7 +24,6 @@ Input: a session folder, a .zip of one, or one .ncs file of it (= its folder). T
 from __future__ import annotations
 
 import datetime as dt
-import io
 import logging
 import re
 import zipfile

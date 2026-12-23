@@ -11,9 +11,9 @@ python3 -m venv .venv                            # Python >= 3.12
 
 | File | Purpose |
 |---|---|
-| `pyproject.toml` | the distribution `hifo`: packages, commands, **minimum** versions (for use as a library: Python ≥ 3.10) |
+| `pyproject.toml` | the distribution `hifo`: packages, commands, **minimum** versions (Python ≥ 3.12) |
 | `requirements.txt` | the **exact** versions validated against HFOApp in MATLAB (numpy, scipy, PyYAML, adichtion); Python ≥ 3.12 |
-| `requirements-dev.txt` | the above + tests (pytest) + documentation figures |
+| `requirements-dev.txt` | the above + tests (pytest) |
 
 **Changing a pinned version**: run the tests first. The results depend on numpy and scipy down to the last printed digit, and `adicht_lazy.py` uses internals of adichtion 1.1.0.
 
@@ -24,7 +24,7 @@ One version for the whole project, in `pyproject.toml`, `CITATION.cff` and every
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest          # synthetic recordings only, about half a minute
+.venv/bin/python -m pytest          # synthetic recordings only, about a minute and a half
 ```
 
 No real data is needed or included. Most tests make their own small recordings; `tests/test_matlab_reference.py` compares the detector with HFOApp's results on the two synthetic recordings of `tests/data/` ([validation](hfoapp-validation.md)). GitHub Actions runs the tests at every push (Python 3.12 and 3.13).

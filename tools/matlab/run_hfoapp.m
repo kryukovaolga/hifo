@@ -10,7 +10,10 @@ function run_hfoapp(hfoapp_dir, edf_file, out_csv, cfg_in)
 %              default: length of the whole recording), onset, inclusion, cycles, sd,
 %              min_dur_ms, the STE fields (rms_win_ms, rms_sd, rms_min_ms, rms_gap_ms,
 %              rms_peaks, rms_peak_sd), the SLL fields (sll_win_ms, sll_percent,
-%              sll_min_ms, sll_equal 0/1), channels ({} = all), evtype
+%              sll_min_ms, sll_equal 0/1), the MNI fields (mni_chf_epoch, mni_chf_pct,
+%              mni_min_ms, mni_gap_ms, mni_pct, mni_bs_ms, mni_bs_shift, mni_bs_thr,
+%              mni_bs_min), seed (rng seed, 'twister', set just before the detection: MNI
+%              draws random numbers), channels ({} = all), evtype
 %
 % STE, SLL: the dialog passes the epoch of the RippleLab Hilbert field (HDEpochEditField),
 % not their own; here cfg.epoch is the case's epoch, so the detector function itself is run.
@@ -89,9 +92,22 @@ switch cfg_in.detector
         else
             cfg.do_equal = 'no';
         end
+    case 'mni'                             % the dialog's MNI fields, as it converts them
+        cfg.method = 'mni';
+        cfg.epoch = epoch;
+        cfg.hf_epcoh = cfg_in.mni_chf_epoch;
+        cfg.hf_percent = cfg_in.mni_chf_pct / 100;
+        cfg.min_win = cfg_in.mni_min_ms / 1000;
+        cfg.min_gap = cfg_in.mni_gap_ms / 1000;
+        cfg.thresh_percent = cfg_in.mni_pct / 100;
+        cfg.bs_win = cfg_in.mni_bs_ms / 1000;
+        cfg.bs_shift = cfg_in.mni_bs_shift;
+        cfg.bs_thresh = cfg_in.mni_bs_thr;
+        cfg.bs_min = cfg_in.mni_bs_min;
 end
 
 % ---- detection
+rng(cfg_in.seed, 'twister');
 evs = HFOAutoDetect(data.mat(loc, xrange(1):xrange(2)), srate, labels, cfg);
 
 % ---- write: channel, start, end (1-based samples), NoCycles, PeakZScore, AvgFreq

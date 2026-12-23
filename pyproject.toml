@@ -7,7 +7,7 @@ name = "hifo"
 version = "0.2.0"
 description = "HFO detection (a Python port of HFOApp) for LabChart, Neuralynx and EDF recordings: command line, cluster and web app"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 license = "GPL-3.0-or-later"
 authors = [{name = "K."}, {name = "Claude (Anthropic)"}]
 dependencies = [

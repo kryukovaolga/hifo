@@ -30,8 +30,10 @@ import time
 import traceback
 from pathlib import Path
 
+from ephys_metadata_extractor.tables import COMMENTS_SUFFIX  # the same file as extract()
+
 from .discover import Item
-from .report import COMMENTS_SUFFIX, LOG_SUFFIX, read_recording_log
+from .report import LOG_SUFFIX, read_recording_log
 from .settings import Settings
 
 STEPS = ("metadata", "edf", "detect")

@@ -3,7 +3,7 @@
 HFO analysis of LabChart, Neuralynx and EDF recordings — in your browser or on the command line.
 
 - Reads the original files: LabChart `.adicht`, Neuralynx sessions (folder or `.zip`), EDF.
-- Detects HFOs with HFOApp's automatic detectors (Hilbert, STE, SLL), ported from MATLAB and checked event by event.
+- Detects HFOs with HFOApp's automatic detectors (Hilbert, STE, SLL, MNI), ported from MATLAB and checked event by event.
 - Processes whole folder trees, logs errors without stopping, resumes interrupted runs.
 - Writes the events in HFOApp's files (they open in EDF Viewer) and one CSV report.
 - Gives the same results in the browser, on a laptop or on a cluster.
@@ -35,7 +35,7 @@ The results go to `RECORDINGS_FOLDER_results`, next to it. Open its `…_report.
 | Document | Content |
 |---|---|
 | [What the results contain](docs/outputs.md) | every file and column |
-| [How the detector works](docs/algorithms.md) | step by step |
+| [How the detectors work](docs/algorithms.md) | step by step |
 | [Pipeline](src/hfo_pipeline/README.md) | `hfo-pipeline`: commands, settings, resume, parallel runs |
 | [Detector](src/hfo_detect/README.md) | `hfo-detect`: one recording, configuration, as a library |
 | [Readers](src/ephys_file_readers/README.md) · [Metadata](src/ephys_metadata_extractor/README.md) · [EDF copies](src/ephys_edf_writer/README.md) | formats, tables, conversion to EDF |

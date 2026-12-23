@@ -15,11 +15,11 @@ steps:
 detect:
   # One entry per band. Each needs its own name: the output files are
   # <recording>_<name>_<low>-<high>Hz_events.txt and _summary.txt.
-  # How the detector works and HFOApp's own values: docs/algorithms.md.
+  # How the detectors work and HFOApp's own values: docs/algorithms.md.
   bands:
     - name: HFO
       detector: hfoapp_hilbert      # or ripplelab_hilbert (params: epoch, sd_thresh, min_dur_ms)
-                                    # or ste, sll (params: docs/algorithms.md)
+                                    # or ste, sll, mni (params: docs/algorithms.md)
       event_type: ripple            # the label in the events file
       bandpass:
         freq: [100, 250]            # Hz

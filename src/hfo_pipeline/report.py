@@ -24,7 +24,6 @@ from pathlib import Path
 
 LOG_SUFFIX = "_log.jsonl"           # per recording <name>_log.jsonl, per run <prefix>_log.jsonl
 REPORT_SUFFIX = "_report.csv"       # <prefix>_report.csv
-from ephys_metadata_extractor.tables import COMMENTS_SUFFIX  # noqa: E402  (the same file as extract())
 
 
 def stamp(when: dt.datetime | None = None) -> str:

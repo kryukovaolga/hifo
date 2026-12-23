@@ -63,13 +63,17 @@ const DEFAULTS = {
 // others: HFOApp's defaults, the same for every band).
 const STE = { rms_window_ms: 3, rms_sd_thresh: 5, min_dur_ms: 6, min_gap_ms: 10, peak_sd_thresh: 3, min_peaks: 6 };
 const SLL = { window_ms: 5, percentile: 97.5, min_dur_ms: 12 };   // equalization: command line only
+// MNI: the other settings (baseline window and shift, CHF epoch and percentile, ...) keep HFOApp's defaults
+const MNI = { percentile: 99.9999, min_dur_ms: 10, min_gap_ms: 10, baseline_thresh: 0.67 };
+// The epoch proposed when a detector is chosen: MNI's is HFOApp's 10 s; the others, hifo's 600 s
+const DETECTOR_EPOCH = { mni: 10 };
 const DEFAULT_BANDS = [
   { enabled: true, name: "HFO", freq: [100, 250], event_type: "ripple", params: {
     hfoapp_hilbert: { z_thresh: 2, peak_thresh: 2, nocycle_thresh: 4 },
-    ripplelab_hilbert: { sd_thresh: 5, min_dur_ms: 10 }, ste: STE, sll: SLL } },
+    ripplelab_hilbert: { sd_thresh: 5, min_dur_ms: 10 }, ste: STE, sll: SLL, mni: MNI } },
   { enabled: true, name: "pHFO", freq: [250, 800], event_type: "fastripple", params: {
     hfoapp_hilbert: { z_thresh: 3, peak_thresh: 3, nocycle_thresh: 4 },
-    ripplelab_hilbert: { sd_thresh: 5, min_dur_ms: 10 }, ste: STE, sll: SLL } },
+    ripplelab_hilbert: { sd_thresh: 5, min_dur_ms: 10 }, ste: STE, sll: SLL, mni: MNI } },
 ];
 const EVENT_TYPES = ["gamma", "ripple", "fastripple", "ultrafast", "spike"];
 
@@ -146,6 +150,12 @@ function syncForm() {
   for (const n of ["notch_freq", "notch_bw", "notch_type"]) f(n).disabled = !f("notch").checked;
 }
 form.addEventListener("change", syncForm);
+f("detector").addEventListener("change", () => {
+  f("epoch_mode").value = "sec";
+  f("epoch_sec").value = DETECTOR_EPOCH[f("detector").value] ?? DEFAULTS.epoch;
+  syncForm();
+  $("#estimate2").textContent = estimate();
+});
 
 
 // ---- channels (labels found in the recordings) ----------------------------------------------
@@ -246,7 +256,9 @@ async function mountAll(pool) {
 }
 
 // ---- 2 · recordings (found, headers read, nothing analyzed) -------------------------------------
-const SECONDS_PER_CHANNEL_HOUR_AND_BAND = 7;
+const SECONDS_PER_CHANNEL_HOUR_AND_BAND = 7;   // Hilbert
+// time of each detector relative to Hilbert (hfo_detect.config.RELATIVE_TIME)
+const RELATIVE_TIME = { hfoapp_hilbert: 1, ripplelab_hilbert: 1, ste: 0.5, sll: 0.6, mni: 3.2 };
 function setStatus(td, text, cls = "", fraction = null) {
   td.className = `status ${cls}`;
   const busy = cls === "busy";
@@ -304,7 +316,8 @@ function readable() { return items.filter((i) => i.kind && !checks[i.path]?.erro
 function estimate() {
   let bands = 2;
   try { bands = getConfigs().length; } catch { /* form being edited */ }
-  const t = channelHours * bands * SECONDS_PER_CHANNEL_HOUR_AND_BAND / workerCount(readable().length);
+  const t = channelHours * bands * SECONDS_PER_CHANNEL_HOUR_AND_BAND * (RELATIVE_TIME[f("detector").value] ?? 1)
+    / workerCount(readable().length);
   return t < 60 ? "< 1 min" : `≈ ${mmss(t)}`;
 }
 

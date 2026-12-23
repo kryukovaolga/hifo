@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .config import Config
 from .detectors import Events, detect_hilbert, detect_hilbert_blocked
+from .mni import detect_mni, detect_mni_blocked
 from .sll import detect_sll, detect_sll_blocked
 from .ste import detect_ste, detect_ste_blocked
 from .edf import EdfHeader, EdfReader
@@ -62,6 +63,7 @@ class _Plan:
     blocks: bool
     whole_fn: object = detect_hilbert
     blocked_fn: object = detect_hilbert_blocked
+    channel_index: bool = False  # the detector takes the channel's position (MNI's random numbers)
     block: int = 0
     margin: int = 0
 
@@ -96,14 +98,19 @@ def _plan(h, cfg: Config) -> _Plan:
         det = {k: p[k] for k in ("rms_window_ms", "rms_sd_thresh", "min_dur_ms", "min_gap_ms",
                                  "peak_sd_thresh", "min_peaks")}
         fns = (detect_ste, detect_ste_blocked)
-    else:  # sll
+    elif cfg.detector == "sll":
         det = dict(window_ms=p["window_ms"], percentile=p["percentile"],
                    min_dur_ms=p["min_dur_ms"], equalize_spectrum=bool(p["equalize"]))
         fns = (detect_sll, detect_sll_blocked)
+    else:  # mni
+        det = {k: p[k] for k in ("chf_epoch_s", "chf_percentile", "min_dur_ms", "min_gap_ms",
+                                 "percentile", "baseline_window_ms", "baseline_shift",
+                                 "baseline_thresh", "baseline_min_s", "seed")}
+        fns = (detect_mni, detect_mni_blocked)
 
     proc = cfg.processing
     blocks = proc["mode"] == "blocks" or (proc["mode"] == "auto" and n > proc["max_whole_samples"])
-    plan = _Plan(labels, to_analyze, {**common, **det}, blocks, *fns)
+    plan = _Plan(labels, to_analyze, {**common, **det}, blocks, *fns, channel_index=cfg.detector == "mni")
     if blocks:
         plan.block = int(round(proc["block_seconds"] * srate))
         plan.margin = int(round(proc["margin_seconds"] * srate))
@@ -140,13 +147,14 @@ def run_bands(source, cfgs: list[Config]) -> list[RunResult]:
             with cache as cached:
                 read = cached.read_range if cached is not None else (lambda s, e, i=i: reader.read_range(i, s, e))
                 for k, p in todo:
+                    extra = {"channel_index": p.to_analyze.index(i)} if p.channel_index else {}
                     if p.blocks:
                         ev = p.blocked_fn(read, n, srate, block=p.block, margin=p.margin,
-                                      tmp_dir=cfgs[k].processing["tmp_dir"], **p.kwargs)
+                                      tmp_dir=cfgs[k].processing["tmp_dir"], **p.kwargs, **extra)
                     else:
                         # the detector does not modify the signal: the same array serves every band
                         ev = p.whole_fn(signal if signal is not None else reader.read_channel(i),
-                                      srate, **p.kwargs)
+                                      srate, **p.kwargs, **extra)
                     log.info("%s: %d events", p.labels[i], len(ev))
                     results[k].append(ChannelResult(p.labels[i], ev))
             del signal
