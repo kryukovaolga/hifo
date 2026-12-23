@@ -21,7 +21,7 @@ from ephys_file_readers.recording import Block, Recording
 
 from .subject import subject_of
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 UNIT = "mV"                      # physical unit of the tables (and of the EDF files)
 TO_UNIT = {"V": 1e3}
 

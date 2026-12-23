@@ -9,5 +9,5 @@ With the pipeline: `steps: {edf: true}` in the settings.
 from .export import EdfOutput, write_edf
 from .writer import EdfInfo, write_block
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 __all__ = ["write_edf", "EdfOutput", "write_block", "EdfInfo"]

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hifo"
-version = "0.2.0"
+version = "0.2.1"
 description = "HFO detection (a Python port of HFOApp) for LabChart, Neuralynx and EDF recordings: command line, cluster and web app"
 readme = "README.md"
 requires-python = ">=3.12"

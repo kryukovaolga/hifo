@@ -18,7 +18,7 @@ from pathlib import Path
 
 from .recording import Block, Channel, Comment, Recording
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 # extension -> "module:function" returning a Recording; imported only when needed, so a
 # reader's optional dependency (adichtion) is only required for its own format

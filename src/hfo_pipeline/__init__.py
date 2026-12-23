@@ -6,4 +6,4 @@ originals), ephys_metadata_extractor (subject, comments, channels), ephys_edf_wr
 hfo_detect (HFO detection).
 """
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"

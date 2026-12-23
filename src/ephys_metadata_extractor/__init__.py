@@ -13,5 +13,5 @@ The comments file is the same as the pipeline's (CSV, RFC 4180).
 from .extract import MetadataOutput, extract
 from .subject import Subject, subject_of
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 __all__ = ["extract", "MetadataOutput", "subject_of", "Subject"]

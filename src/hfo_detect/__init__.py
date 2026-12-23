@@ -15,4 +15,4 @@ Layers:
     glue   -- config, pipeline (run / run_bands), cli (`hfo-detect`)
 """
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
