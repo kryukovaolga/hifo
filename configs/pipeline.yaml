@@ -19,7 +19,7 @@ detect:
   bands:
     - name: HFO
       detector: hfoapp_hilbert      # or ripplelab_hilbert (params: epoch, sd_thresh, min_dur_ms)
-                                    # or ste (params: docs/algorithms.md)
+                                    # or ste, sll (params: docs/algorithms.md)
       event_type: ripple            # the label in the events file
       bandpass:
         freq: [100, 250]            # Hz

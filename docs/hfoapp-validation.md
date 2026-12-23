@@ -34,7 +34,9 @@ MATLAB results must be made again (below).
 recording and epochs that do not, IIR band-pass, FIR notch at 50 Hz, other thresholds, a
 fast-ripple band, the RippleLab detector (whole and 30-s epochs), a subset of channels, and the
 STE detector (HFOApp's defaults, other thresholds and epochs, a fast-ripple band, IIR band-pass
-with FIR notch).
+with FIR notch) and the SLL detector (HFOApp's defaults, 30-s epochs, 7-s epochs that leave a
+last part with threshold 0, a fast-ripple band with IIR band-pass, the spectral equalization;
+the equalization is checked whole only, block processing refuses it).
 
 Left out: the IIR notch. Its filter is numerically ill-conditioned, so MATLAB and numpy give
 slightly different signals and the events can differ.
@@ -50,9 +52,10 @@ For every case and recording, with whole-recording and with block processing (30
 
 It also checks that hifo's default bands find every inserted burst.
 
-Result when the references were made (HFOApp of 2024-03-06, MATLAB R2026b): 611 events,
+Result when the references were made (HFOApp of 2024-03-06, MATLAB R2026b): 894 events,
 all the same; largest relative difference 1.5e-9 (PeakZscore, IIR band-pass), the others
-about 1e-14; with blocks 6e-6. STE: 152 events, NoCycles and AvgFreq exactly equal.
+about 1e-14; with blocks 6e-6. STE: 152 events, NoCycles and AvgFreq exactly equal. SLL: 283
+events, largest relative difference 3.5e-13 (the line length, IIR).
 
 ## Making the MATLAB results again
 

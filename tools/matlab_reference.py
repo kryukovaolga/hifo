@@ -49,7 +49,7 @@ def matlab_struct(cfg: config.Config) -> str:
     d = config.as_dict(cfg)
     p = d["params"]
     v = {
-        "detector": {"ripplelab_hilbert": "ripplelab", "ste": "ste"}.get(d["detector"], "hfoapp"),
+        "detector": {"ripplelab_hilbert": "ripplelab", "ste": "ste", "sll": "sll"}.get(d["detector"], "hfoapp"),
         "low": d["bandpass"]["freq"][0], "high": d["bandpass"]["freq"][1],
         "bptype": d["bandpass"]["type"],
         "notch": int(d["notch"]["enabled"]), "notch_freq": d["notch"]["freq"],
@@ -61,6 +61,8 @@ def matlab_struct(cfg: config.Config) -> str:
         "rms_win_ms": p.get("rms_window_ms", 3), "rms_sd": p.get("rms_sd_thresh", 5),
         "rms_min_ms": p.get("min_dur_ms", 6), "rms_gap_ms": p.get("min_gap_ms", 10),
         "rms_peaks": p.get("min_peaks", 6), "rms_peak_sd": p.get("peak_sd_thresh", 3),
+        "sll_win_ms": p.get("window_ms", 5), "sll_percent": p.get("percentile", 97.5),
+        "sll_min_ms": p.get("min_dur_ms", 12), "sll_equal": int(bool(p.get("equalize", False))),
         "channels": [] if d["channels"] == "all" else d["channels"],
         "evtype": d["event_type"],
     }

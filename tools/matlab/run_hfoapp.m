@@ -9,10 +9,11 @@ function run_hfoapp(hfoapp_dir, edf_file, out_csv, cfg_in)
 %              bptype, notch (0/1), notch_freq, notch_type, notch_bandwidth, epoch ([] =
 %              default: length of the whole recording), onset, inclusion, cycles, sd,
 %              min_dur_ms, the STE fields (rms_win_ms, rms_sd, rms_min_ms, rms_gap_ms,
-%              rms_peaks, rms_peak_sd), channels ({} = all), evtype
+%              rms_peaks, rms_peak_sd), the SLL fields (sll_win_ms, sll_percent,
+%              sll_min_ms, sll_equal 0/1), channels ({} = all), evtype
 %
-% STE: the dialog passes the epoch of the RippleLab Hilbert field (HDEpochEditField), not
-% the STE one; here cfg.epoch is the case's epoch, so the detector function itself is run.
+% STE, SLL: the dialog passes the epoch of the RippleLab Hilbert field (HDEpochEditField),
+% not their own; here cfg.epoch is the case's epoch, so the detector function itself is run.
 
 addpath(genpath(hfoapp_dir));
 
@@ -77,6 +78,17 @@ switch cfg_in.detector
         cfg.min_dist = cfg_in.rms_gap_ms / 1000;
         cfg.nocycle_thresh = cfg_in.rms_peaks;
         cfg.peak_thresh = cfg_in.rms_peak_sd;
+    case 'sll'                             % the dialog's SLL fields, as it converts them
+        cfg.method = 'sll';
+        cfg.epoch = epoch;
+        cfg.win_len = cfg_in.sll_win_ms / 1000;
+        cfg.percent = cfg_in.sll_percent / 100;
+        cfg.min_dur = cfg_in.sll_min_ms / 1000;
+        if cfg_in.sll_equal
+            cfg.do_equal = 'yes';
+        else
+            cfg.do_equal = 'no';
+        end
 end
 
 % ---- detection

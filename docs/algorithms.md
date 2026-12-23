@@ -7,8 +7,9 @@ hifo has these automatic detectors of HFOApp:
 | `hfoapp_hilbert` (default) | HFOApp's own Hilbert detector |
 | `ripplelab_hilbert` | the RippleLab variant that HFOApp also offers |
 | `ste` | Short Time Energy (RMS), from RippleLab (Staba 2002) |
+| `sll` | Short Line Length, from RippleLab (Gardner 2007) |
 
-They are ported from HFOApp's MATLAB code (`Functions/HFOAutoDetectorHil.m`, `HFOAutoDetectorSTE.m` in the [HFOApp repository](https://github.com/zelanolab/hfoapp)) and give the same events ([validation](hfoapp-validation.md)).
+They are ported from HFOApp's MATLAB code (`Functions/HFOAutoDetectorHil.m`, `HFOAutoDetectorSTE.m`, `HFOAutoDetectorSLL.m` in the [HFOApp repository](https://github.com/zelanolab/hfoapp)) and give the same events ([validation](hfoapp-validation.md)).
 
 ## The band defines the event
 
@@ -69,6 +70,25 @@ There is no z-score: `PeakZscore` is `NaN` in the events file, as in HFOApp.
 
 In HFOApp's Auto Detectors dialog, STE takes its epoch from the RippleLab Hilbert field, not from its own; hifo uses `epoch` as written.
 
+## SLL (Short Line Length)
+
+1. **Filter**: as above (no envelope); optionally, before it, the spectrum of the raw signal is flattened inside the band (`equalize`).
+2. **Line length**: absolute difference between consecutive samples of the filtered signal, averaged over a centred window of `window_ms`, times 10. In the first and last 0.5 % of the recording it is damped by half a Gaussian window.
+3. **Threshold**: per epoch, the value below which `percentile` % of the epoch's line length lies.
+4. **Events**: runs at or above the threshold longer than `min_dur_ms`.
+
+`PeakZscore` in the events file is the highest line length of the event, not a z-score (as in HFOApp).
+
+| Setting (`params:`) | HFOApp's default |
+|---|---|
+| `epoch` | the whole recording |
+| `window_ms` | 5 |
+| `percentile` | 97.5 |
+| `min_dur_ms` | 12 |
+| `equalize` | false |
+
+The threshold is a percentile, so SLL always marks a share of each epoch: many more events than the other detectors on a quiet recording. Two HFOApp details are kept: the epochs are the recording length divided by `epoch`, rounded, so when it rounds down the last part of the recording (less than half an epoch) has threshold 0 and becomes one event; and the cycles are counted on the filtered signal shifted by one sample. `equalize` needs the whole recording in memory (`processing: {mode: whole}`), and is not offered in the web app. In HFOApp's dialog, SLL takes its epoch from the RippleLab Hilbert field, as STE.
+
 ## In HFOApp but not in hifo
 
 - **Semi-automatic marking**: the user clicks on an event; HFOApp searches ±0.5 s around the click, with the z-score of a 5-s baseline.
@@ -77,5 +97,4 @@ In HFOApp's Auto Detectors dialog, STE takes its epoch from the RippleLab Hilber
 
 | Detector | Idea |
 |---|---|
-| SLL (Gardner 2007) | line length (moving mean of the absolute differences); threshold a percentile per epoch |
 | MNI (Zelmann 2012) | RMS over 2 ms; threshold from a baseline of low wavelet entropy, or iterative when there is too little baseline |

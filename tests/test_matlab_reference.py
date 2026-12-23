@@ -3,7 +3,7 @@
 The MATLAB results (tests/data/matlab/<case>/<recording>.csv) were computed with HFOApp
 itself by tools/matlab_reference.py; see docs/hfoapp-validation.md. Every event must be the same:
 channel, first and last sample exactly, NoCycles / PeakZscore / AvgFreq to rounding (PeakZscore
-NaN for STE, as in HFOApp); with
+NaN for STE, the line length for SLL, as in HFOApp); with
 whole-recording and with block processing.
 """
 
@@ -40,6 +40,10 @@ def _processing(cfg: config.Config, processing: dict) -> config.Config:
 @pytest.mark.parametrize("recording", RECORDINGS)
 @pytest.mark.parametrize("case", list(CASES))
 def test_same_events_as_matlab(case, recording, processing):
+    if processing["mode"] == "blocks" and CASES[case].params.get("equalize"):
+        with pytest.raises(ValueError, match="equalization needs the whole recording"):
+            mr.port_events(recording, _processing(CASES[case], processing))
+        return
     m = mr.matlab_events(case, recording)
     p = mr.port_events(recording, _processing(CASES[case], processing))
     assert m, "the reference has no events: nothing would be checked"

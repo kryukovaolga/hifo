@@ -73,6 +73,7 @@
               <th data-det="ste">RMS window (ms)</th><th data-det="ste">RMS threshold (SD)</th>
               <th data-det="ste">Min duration (ms)</th><th data-det="ste">Min gap (ms)</th>
               <th data-det="ste">Peak threshold (SD)</th><th data-det="ste">Min peaks</th>
+              <th data-det="sll">Window (ms)</th><th data-det="sll">Percentile</th><th data-det="sll">Min duration (ms)</th>
             </tr></thead>
             <tbody></tbody>
           </table>
@@ -80,6 +81,7 @@
         <p class="hint" data-det="hfoapp_hilbert">Onset: where an event starts and ends. Inclusion: how high its peak must be. Cycles: minimum number of oscillations.</p>
         <p class="hint" data-det="ripplelab_hilbert">SD threshold: where an event starts and ends, and how high it must be. Min duration: shorter events are dropped.</p>
         <p class="hint" data-det="ste">Events: where the RMS of the filtered signal is above its threshold, for at least the minimum duration; closer than the gap, joined. Kept with at least “Min peaks” peaks above the peak threshold. Defaults: HFOApp's.</p>
+        <p class="hint" data-det="sll">Events: where the line length of the filtered signal (mean absolute change over the window) is above the given percentile of its epoch, for longer than the minimum duration. Defaults: HFOApp's.</p>
       </fieldset>
 
       <fieldset>
@@ -89,7 +91,7 @@
             <option value="hfoapp_hilbert">HFOApp Hilbert</option>
             <option value="ripplelab_hilbert">RippleLab Hilbert</option>
             <option value="ste">STE (Short Time Energy, RMS)</option>
-            <option disabled>SLL (not available yet)</option>
+            <option value="sll">SLL (Short Line Length)</option>
             <option disabled>MNI (not available yet)</option>
           </select>
         </label>
@@ -100,7 +102,7 @@
           <select name="epoch_mode"><option value="whole">whole recording</option><option value="sec">seconds…</option></select>
         </label>
         <label class="epoch-sec">Epoch (s)<input name="epoch_sec" type="number" min="0" step="any"></label>
-        <p class="hint">Epoch = window for the mean and SD of the background. 600 s is recommended (HFOApp's default is the whole recording).</p>
+        <p class="hint">Epoch = window over which the background, and so the threshold, is computed. 600 s is recommended (HFOApp's default is the whole recording).</p>
       </fieldset>
 
       <fieldset>

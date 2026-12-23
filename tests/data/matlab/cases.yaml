@@ -60,3 +60,22 @@ cases:
     detector: ste
     bandpass: {type: iir}
     notch: {enabled: true, freq: 50, type: fir}
+
+  sll:                                   # Short Line Length, HFOApp's defaults
+    detector: sll
+  sll-epoch-30:
+    detector: sll
+    bandpass: {freq: [100, 250]}
+    params: {epoch: 30, percentile: 99, min_dur_ms: 10}
+  sll-epoch-7:                           # 120 s / 7 s rounds down: the last 1 s has threshold 0
+    detector: sll
+    params: {epoch: 7}
+  sll-phfo:
+    detector: sll
+    event_type: fastripple
+    bandpass: {freq: [250, 800], type: iir}
+    params: {epoch: 20, window_ms: 3, percentile: 99.5, min_dur_ms: 6}
+  sll-equalize:
+    detector: sll
+    bandpass: {freq: [100, 250]}
+    params: {epoch: 30, equalize: true}

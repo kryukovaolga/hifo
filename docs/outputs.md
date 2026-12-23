@@ -68,7 +68,7 @@ The header gives the file, start and end time, channels, length and sampling rat
 | Trial, Channel | always 1; the channel |
 | EventLocation(sample) | first and last sample (counted from 1) |
 | EventType | the band's label (`ripple`, `fastripple`, …) |
-| AverageFreq(Hz), PeakZscore, NoCycles | mean frequency, highest z-score (`NaN` with the STE detector, which has none), number of cycles |
+| AverageFreq(Hz), PeakZscore, NoCycles | mean frequency, highest z-score (`NaN` with the STE detector, which has none; the highest line length with SLL), number of cycles |
 | BPFreq | the band's edges |
 | Onset(s), Duration(ms), StartTime | added by hifo: start in seconds, length, local date and time |
 

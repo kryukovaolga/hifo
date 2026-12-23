@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .config import Config
 from .detectors import Events, detect_hilbert, detect_hilbert_blocked
+from .sll import detect_sll, detect_sll_blocked
 from .ste import detect_ste, detect_ste_blocked
 from .edf import EdfHeader, EdfReader
 
@@ -91,10 +92,14 @@ def _plan(h, cfg: Config) -> _Plan:
     elif cfg.detector == "ripplelab_hilbert":
         det = dict(z_thresh=p["sd_thresh"], peak_thresh=p["sd_thresh"],
                    dur_thresh=p["min_dur_ms"] / 1000, avg_method="epoch")
-    else:  # ste
+    elif cfg.detector == "ste":
         det = {k: p[k] for k in ("rms_window_ms", "rms_sd_thresh", "min_dur_ms", "min_gap_ms",
                                  "peak_sd_thresh", "min_peaks")}
         fns = (detect_ste, detect_ste_blocked)
+    else:  # sll
+        det = dict(window_ms=p["window_ms"], percentile=p["percentile"],
+                   min_dur_ms=p["min_dur_ms"], equalize_spectrum=bool(p["equalize"]))
+        fns = (detect_sll, detect_sll_blocked)
 
     proc = cfg.processing
     blocks = proc["mode"] == "blocks" or (proc["mode"] == "auto" and n > proc["max_whole_samples"])

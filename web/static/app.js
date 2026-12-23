@@ -62,13 +62,14 @@ const DEFAULTS = {
 // Per band, the parameters of each detector (the Hilbert ones: hifo's default bands; the
 // others: HFOApp's defaults, the same for every band).
 const STE = { rms_window_ms: 3, rms_sd_thresh: 5, min_dur_ms: 6, min_gap_ms: 10, peak_sd_thresh: 3, min_peaks: 6 };
+const SLL = { window_ms: 5, percentile: 97.5, min_dur_ms: 12 };   // equalization: command line only
 const DEFAULT_BANDS = [
   { enabled: true, name: "HFO", freq: [100, 250], event_type: "ripple", params: {
     hfoapp_hilbert: { z_thresh: 2, peak_thresh: 2, nocycle_thresh: 4 },
-    ripplelab_hilbert: { sd_thresh: 5, min_dur_ms: 10 }, ste: STE } },
+    ripplelab_hilbert: { sd_thresh: 5, min_dur_ms: 10 }, ste: STE, sll: SLL } },
   { enabled: true, name: "pHFO", freq: [250, 800], event_type: "fastripple", params: {
     hfoapp_hilbert: { z_thresh: 3, peak_thresh: 3, nocycle_thresh: 4 },
-    ripplelab_hilbert: { sd_thresh: 5, min_dur_ms: 10 }, ste: STE } },
+    ripplelab_hilbert: { sd_thresh: 5, min_dur_ms: 10 }, ste: STE, sll: SLL } },
 ];
 const EVENT_TYPES = ["gamma", "ripple", "fastripple", "ultrafast", "spike"];
 

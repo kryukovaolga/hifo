@@ -10,7 +10,7 @@ from typing import Any
 import yaml
 
 EVENT_TYPES = ("gamma", "ripple", "fastripple", "ultrafast", "spike")
-DETECTORS = ("hfoapp_hilbert", "ripplelab_hilbert", "ste")
+DETECTORS = ("hfoapp_hilbert", "ripplelab_hilbert", "ste", "sll")
 
 # Defaults from HFOApp's GUIs/ConfigAutoDetector.mlapp (startupFcn) and the main window Settings tab.
 DETECTOR_DEFAULTS: dict[str, dict[str, Any]] = {
@@ -19,6 +19,9 @@ DETECTOR_DEFAULTS: dict[str, dict[str, Any]] = {
     # Short Time Energy (RMS) detector, the dialog's "RMS" fields
     "ste": {"epoch": "whole", "rms_window_ms": 3, "rms_sd_thresh": 5, "min_dur_ms": 6,
             "min_gap_ms": 10, "peak_sd_thresh": 3, "min_peaks": 6},
+    # Short Line Length detector, the dialog's "SLL" fields
+    "sll": {"epoch": "whole", "window_ms": 5, "percentile": 97.5, "min_dur_ms": 12,
+            "equalize": False},
 }
 
 # Values HFOApp writes in the header line "Onset threshold ...; Baseline: ..." (main window

@@ -23,7 +23,7 @@ For a whole folder: [`hfo-pipeline`](../hfo_pipeline/README.md), with the same s
 
 ## Status
 
-The two Hilbert detectors and STE give exactly HFOApp's events: [validation](../../docs/hfoapp-validation.md); `tools/compare.py REF.txt OUT.txt -v` compares two events files. Not ported yet: the SLL and MNI detectors, montages. How it works: [`docs/algorithms.md`](../../docs/algorithms.md).
+The two Hilbert detectors, STE and SLL give exactly HFOApp's events: [validation](../../docs/hfoapp-validation.md); `tools/compare.py REF.txt OUT.txt -v` compares two events files. Not ported yet: the MNI detector, montages. How it works: [`docs/algorithms.md`](../../docs/algorithms.md).
 
 ## As a library
 
@@ -39,7 +39,7 @@ The detector alone, on an array: `hfo_detect.detectors.detect_hilbert(signal, sr
 
 | Modules | Role |
 |---|---|
-| `filters.py`, `detectors.py`, `ste.py`, `matlab.py` | the algorithms, on arrays (`detectors.py`: Hilbert; `ste.py`: STE); `matlab.py`: MATLAB-compatible helpers |
+| `filters.py`, `detectors.py`, `ste.py`, `sll.py`, `matlab.py` | the algorithms, on arrays (`detectors.py`: Hilbert; `ste.py`, `sll.py`); `matlab.py`: MATLAB-compatible helpers |
 | `blocked.py`, `scratch.py` | processing in pieces, temporary files |
 | `edf.py`, `source.py` | reading EDF and the original recordings |
 | `writer.py`, `tables.py` | HFOApp's text files, tables |
